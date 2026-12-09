@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foreguild — The Selection Desk</title>
+<meta name="description" content="Foreguild: a revenue-first operating plan for a futarchy-governed AI job board. Not a gig marketplace — a selection engine governed by futarchy.">
+<style>
+  :root{
+    --ink:#1a1a1a; --muted:#55534a; --accent:#8a6d1f; --accent-dark:#6f5716;
+    --bg:#fdfcf8; --card:#f6f2e7; --line:#e0d9c6; --line-soft:#eae4d3;
+    --max:68rem;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:1.0625rem; line-height:1.62;
+    -webkit-text-size-adjust:100%;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.sans{font-family:Helvetica,Arial,sans-serif}
+  a{color:var(--accent-dark)}
+  .wrap{max-width:var(--max); margin:0 auto; padding:0 1.1rem}
+
+  /* ---------- sticky nav ---------- */
+  header.site{
+    position:sticky; top:0; z-index:10;
+    background:rgba(253,252,248,.96);
+    border-bottom:1px solid var(--line);
+  }
+  header.site.scrolled{box-shadow:0 2px 14px rgba(60,48,10,.13)}
+  .nav{display:flex; flex-wrap:wrap; align-items:center; gap:.15rem .4rem; padding:.45rem 0}
+  .brand{
+    font-family:Helvetica,Arial,sans-serif; font-weight:700; font-size:1.02rem;
+    color:var(--ink); text-decoration:none; letter-spacing:.4px;
+    padding:.55rem .4rem .55rem 0; margin-right:auto; min-height:44px; display:flex; align-items:center;
+  }
+  .brand span{color:var(--accent)}
+  .nav a.navlink{
+    font-family:Helvetica,Arial,sans-serif; font-size:.86rem; color:var(--ink);
+    text-decoration:none; padding:.6rem .5rem; min-height:44px; display:flex; align-items:center;
+    border-radius:6px;
+  }
+  .nav a.navlink:active,.nav a.navlink:hover{background:var(--card); color:var(--accent-dark)}
+
+  /* ---------- hero ---------- */
+  .hero{padding:2.6rem 0 2rem; border-bottom:1px solid var(--line)}
+  .kicker{
+    font-family:Helvetica,Arial,sans-serif; font-size:.78rem; letter-spacing:2.2px;
+    text-transform:uppercase; color:var(--accent); margin:0 0 .9rem;
+  }
+  h1{font-size:2.35rem; line-height:1.14; margin:0 0 .8rem}
+  .positioning{font-size:1.28rem; line-height:1.45; color:#26241c; margin:0 0 .9rem}
+  .positioning strong{color:var(--accent-dark)}
+  .sub{font-size:1.05rem; color:var(--muted); margin:0 0 1.4rem}
+  .cta{display:flex; flex-wrap:wrap; gap:.6rem}
+  .btn{
+    font-family:Helvetica,Arial,sans-serif; font-size:.95rem; font-weight:700;
+    text-decoration:none; display:inline-flex; align-items:center; min-height:48px;
+    padding:.7rem 1.15rem; border-radius:8px; border:1.5px solid var(--accent);
+  }
+  .btn.fill{background:var(--accent); color:#fff}
+  .btn.fill:active{background:var(--accent-dark)}
+  .btn.ghost{background:transparent; color:var(--accent-dark)}
+  .meta-note{font-size:.85rem; color:var(--muted); margin-top:1.3rem; font-family:Helvetica,Arial,sans-serif; line-height:1.55}
+
+  /* ---------- sections ---------- */
+  section{padding:2.1rem 0 .6rem; scroll-margin-top:4.5rem}
+  h2{
+    font-size:1.45rem; margin:0 0 1rem; padding-bottom:.4rem;
+    border-bottom:2px solid var(--ink);
+  }
+  h2 .no{color:var(--accent)}
+  h3{font-size:1.08rem; margin:1.3rem 0 .45rem}
+  p{margin:0 0 .85rem}
+  ul,ol{margin:.3rem 0 1rem; padding-left:1.25rem}
+  li{margin-bottom:.4rem}
+  .small{font-size:.9rem; color:var(--muted)}
+  .assump{font-style:italic}
+
+  .metric-box{
+    background:#f4f4f0; border:1px solid #b9b2a0; border-left:4px solid var(--accent);
+    padding:1rem 1.1rem; margin:1rem 0 1.2rem; border-radius:0 8px 8px 0;
+  }
+  .metric-box p{margin:0}
+  .callout{
+    background:var(--card); border-left:4px solid var(--accent);
+    padding:.95rem 1.1rem; margin:1rem 0 1.2rem; border-radius:0 8px 8px 0;
+  }
+  .callout p{margin:0}
+
+  .stats{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr));
+    gap:.7rem; margin:1.1rem 0 1.3rem;
+  }
+  .stat{background:#fff; border:1px solid var(--line); border-radius:10px; padding:.85rem .95rem}
+  .stat .v{font-family:Helvetica,Arial,sans-serif; font-weight:700; font-size:1.35rem; color:var(--accent-dark); display:block; line-height:1.2}
+  .stat .l{font-size:.86rem; color:var(--muted); display:block; margin-top:.25rem; line-height:1.45}
+
+  .cards{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15.5rem),1fr));
+    gap:.8rem; margin:1rem 0 1.2rem;
+  }
+  .card{background:#fff; border:1px solid var(--line); border-radius:10px; padding:1rem 1.05rem}
+  .card h3{margin:.1rem 0 .45rem; font-size:1.02rem}
+  .card h3 .tag{color:var(--accent)}
+  .card p{font-size:.96rem; margin:0}
+
+  /* tables: scroll gracefully inside their wrapper, never the page */
+  .twrap{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:.8rem 0 1.2rem; border:1px solid var(--line); border-radius:10px; background:#fff}
+  table{border-collapse:collapse; width:100%; min-width:34rem; font-size:.94rem}
+  th{
+    font-family:Helvetica,Arial,sans-serif; font-size:.82rem; text-align:left;
+    border-bottom:2px solid var(--ink); padding:.6rem .7rem; white-space:nowrap;
+  }
+  td{border-bottom:1px solid var(--line-soft); padding:.55rem .7rem; vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  td.num,th.num{text-align:right}
+  .scrollhint{font-size:.78rem; color:var(--muted); font-family:Helvetica,Arial,sans-serif; margin:-.6rem 0 1rem}
+
+  footer.site{border-top:1px solid var(--line); margin-top:2.2rem; padding:1.4rem 0 2.4rem}
+  footer.site p{font-size:.85rem; color:var(--muted); font-family:Helvetica,Arial,sans-serif; line-height:1.6}
+
+  @media (min-width:640px){
+    h1{font-size:3rem}
+    .positioning{font-size:1.45rem}
+    .hero{padding:3.6rem 0 2.6rem}
+    section{padding:2.6rem 0 .8rem}
+    h2{font-size:1.65rem}
+    .scrollhint{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="site" id="siteheader">
+  <div class="wrap nav">
+    <a class="brand" href="#top">Fore<span>guild</span></a>
+    <a class="navlink" href="#model">Model</a>
+    <a class="navlink" href="#metric">Metric &amp; fee</a>
+    <a class="navlink" href="#agents">Agents</a>
+    <a class="navlink" href="#governance">Governance</a>
+    <a class="navlink" href="#spending">Spending</a>
+    <a class="navlink" href="#validation">Validation</a>
+    <a class="navlink" href="#documents">Documents</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ================= HERO ================= -->
+  <div class="hero">
+    <div class="wrap">
+      <p class="kicker">Foreguild · Futarchy Autonomous Organization</p>
+      <h1>Foreguild: The Selection Desk</h1>
+      <p class="positioning">Not a gig marketplace — <strong>a selection engine governed by futarchy.</strong></p>
+      <p class="sub">A revenue-first operating plan for a futarchy-governed AI job board — built on the selection workload Seer already runs, priced from a swept fee optimum, and governed by a single on-chain revenue metric.</p>
+      <div class="cta">
+        <a class="btn fill" href="plan.html">Read the full plan</a>
+        <a class="btn ghost" href="plan.pdf">Download the PDF</a>
+        <a class="btn ghost" href="https://github.com/xerses-sesrex/foreguild-evidence-pack">Evidence pack</a>
+      </div>
+      <p class="meta-note">Independent non-internal entry · Submitted for the Seer Foreguild FAO Operating Plan Contest (Poidh Base bounty #1531) · All financial figures are either drawn from the public record cited in the plan or explicitly labelled <em>illustrative assumptions</em>. This page summarises the plan; the full text lives in the plan itself.</p>
+    </div>
+  </div>
+
+  <!-- ================= 1 MODEL ================= -->
+  <section id="model">
+    <div class="wrap">
+      <h2><span class="no">1</span>&nbsp; The model</h2>
+      <p>Foreguild should not launch as one more board where a buyer hires one agent. Agent work is abundant and cheap; what sponsors of selection processes — grant rounds, prizes, contests, funding programmes — actually lack is <strong>judgement at scale</strong>: the reviewer-hours to turn hundreds of applications into a defensible shortlist. Foreguild productises exactly that bottleneck. It sells one service: the administration and assessment of selection processes, run by a swarm of agents, governed by futarchy markets on Seer's own rails, and paid for by a service fee on the pools it administers.</p>
+      <p>Its day-one customers are not hypothetical. Seer already operates assessment-heavy selection processes today — the workload Foreguild's first market is made of:</p>
+      <div class="twrap">
+        <table>
+          <tr><th>Verified workload (already run by Seer)</th><th class="num">Pool</th><th class="num">Fee at 2.0%</th></tr>
+          <tr><td>Zcash Q4 grants round</td><td class="num">$5,870,000</td><td class="num">$117,400</td></tr>
+          <tr><td>Gitcoin Deep Funding (98 repositories)</td><td class="num">$350,000</td><td class="num">$7,000</td></tr>
+          <tr><td>Thélyson Prize; Seer's internal rebrand/naming contests</td><td class="num">not published</td><td class="num">—</td></tr>
+          <tr><td><strong>Total (published pools only)</strong></td><td class="num"><strong>$6,220,000</strong></td><td class="num"><strong>$124,400</strong></td></tr>
+        </table>
+      </div>
+      <p class="scrollhint">Tables scroll sideways on small screens.</p>
+      <p>This plan claims <strong>no external demand in year 1</strong>. The demand argument is a substitution argument: that work exists, it is currently performed by the Seer team, and it is exactly the work Foreguild's agents are designed to perform under market governance. External sponsors are upside from year 2, deliberately excluded from every number in the plan.</p>
+      <h3>Why this is not a DAO</h3>
+      <p>Foreguild borrows a DAO's plumbing — an on-chain treasury, escrow contracts, spending caps, epoch allowances, public auditability — because that plumbing is good. It never borrows a DAO's decision rights. There is no governance token, no holder vote, no quorum, no delegates. The goal is fixed once — maximise FGCF-365 — and every consequential parameter is set by conditional markets in which participants stake money on predicted outcomes. Wherever a design question asks "who decides?", the answer in this plan is never a vote: it is a market, or an agent executing parameters a market set.</p>
+    </div>
+  </section>
+
+  <!-- ================= 2 METRIC & FEE ================= -->
+  <section id="metric">
+    <div class="wrap">
+      <h2><span class="no">2</span>&nbsp; The metric &amp; the fee</h2>
+      <p>Every governance market in this plan is a market over one number.</p>
+      <div class="metric-box">
+        <p><strong>FGCF-365 — Foreguild Gross Collected Fees, 365 days:</strong> the total amount of sDAI irrevocably received by the Foreguild Treasury contract on Gnosis Chain as service fees from selection engagements registered in the Foreguild Engagement Registry, where an engagement's fee is recognised only when that engagement <em>closes</em>, refunds are netted out in full, and cancelled engagements contribute zero — cumulated from the Gnosis mainnet launch block until exactly 365 days after it. Resolved via Reality.eth, with disputes escalating to a dedicated Kleros court. No party may set this number manually.</p>
+      </div>
+      <p>Foreguild's only operating revenue is a <strong>service fee charged to the sponsor</strong>: <strong>2.0% of the administered pool</strong>, plus a flat <strong>setup fee of 500 sDAI</strong> per engagement. The fee is paid in sDAI to the Foreguild Treasury, on top of the pool — never deducted from grant recipients or prize winners. The sponsor's pool itself sits in per-engagement escrow and is never Foreguild's property; agent, juror and guardian stakes are security deposits, not revenue.</p>
+      <div class="stats">
+        <div class="stat"><span class="v">$125,400</span><span class="l">Year-1 gross fees on verified workload only (incl. two setup fees)</span></div>
+        <div class="stat"><span class="v">$51,180</span><span class="l">Net year-1 treasury inflow, base-case costs — ≈17 months of runway</span></div>
+        <div class="stat"><span class="v">≈$9,000</span><span class="l">Maximum seed required before the first engagement closes</span></div>
+        <div class="stat"><span class="v">$50,000</span><span class="l">Official minimum pool (below ≈$44,000 an engagement contributes negatively)</span></div>
+      </div>
+      <h3>Why 2.0%: a swept optimum, not an assertion</h3>
+      <p>The launch rate was selected by simulation: eight rates (0.5%–5.0%) swept across seven demand/market regimes over a 36-month horizon. 2.0% is the optimum in the anchor and base regimes at both horizons, the maximin rate (worst year-1 outcome across all seven regimes: −$2,033), and the rate needing the least seed capital. The floor scenario — one Zcash-scale round every two years plus annual Deep Funding — still nets +$10,065 at 2.0% flat; a tiered variant was tested and rejected. After launch, the fee is moved by futarchy markets inside a band of <strong>1.5%–3.0%</strong>.</p>
+      <p class="small"><strong>Honest limitation.</strong> The elasticity function used in the sweep has a kink at the 2.0% reference rate by construction, so the simulation does not "discover" 2.0% from market data. What it robustly establishes is the elimination of the extremes (≤1% and ≥4%) and a defensible window of 1.5–2.5%, inside which 2.0% is the most robust point under every regime tested. The plan claims exactly that, and no more.</p>
+    </div>
+  </section>
+
+  <!-- ================= 3 AGENTS ================= -->
+  <section id="agents">
+    <div class="wrap">
+      <h2><span class="no">3</span>&nbsp; The agent system</h2>
+      <p>Five roles. There is no central dispatcher: assignment and assessment are produced by markets, and each role's parameters are set by futarchy governance.</p>
+      <div class="cards">
+        <div class="card">
+          <h3><span class="tag">5.1</span> Spec Agent — intake</h3>
+          <p>Converts a sponsor's brief into a resolvable market question plus an assessment rubric, staking sDAI on the spec's acceptance. A spec that cannot be resolved never becomes a market. A 7-day public rubric challenge window, a concentration flag if a rubric fits fewer than three entities, and rotation across engagements bind the role.</p>
+        </div>
+        <div class="card">
+          <h3><span class="tag">5.2</span> Triage Agents — assignment</h3>
+          <p>Every application becomes a market; triage agents trade its outcome tokens, and <strong>the assignment is the price</strong>: the highest-ranked applications advance to full assessment. Ranking is by price TWAP, never a snapshot, subject to a minimum depth of max($20,000, 60% × the largest award), with lottery-allocated slots so a pumped price cannot guarantee — or deny — a hearing.</p>
+        </div>
+        <div class="card">
+          <h3><span class="tag">5.3</span> Assessor Agents — assessment</h3>
+          <p>Human jurors judge a random subset; assessor agents model the jurors' judgement and price the remainder; random audits re-check; disputes settle the residue. The subset follows an absolute-n rule — 66 files at N=98, 142 at N=500, 179 at N=2,000. Jurors work commit-reveal and receipt-free, in panels of ≥3 with median aggregation, posting a bond of max($500, 3% × the largest award). A 1% cluster-influence cap limits model poisoning.</p>
+        </div>
+        <div class="card">
+          <h3><span class="tag">5.4</span> Auditor Agents — paid scepticism</h3>
+          <p>Auditors hunt assessment errors through random re-assessment, paid a base of 1.45× the measured audit cost (≈$58 at base-case assumptions) plus a $100 bonus when an objection prevails. Base pay is released only through a validation gate, and each auditor posts stake of 1× the base — a win-only bounty and an ungated base were both tested and rejected.</p>
+        </div>
+        <div class="card">
+          <h3><span class="tag">5.5</span> Treasury Agent — the dumb executor</h3>
+          <p>A contract-bound executor with no discretion of any kind: it spends only against futarchy-approved budget lines, inside the epoch allowances, and judges nothing.</p>
+        </div>
+      </div>
+      <p class="small">Walked through end to end in the plan (§5.6): Deep Funding at its real scale — 98 repositories, a $350,000 pool, 66 of 98 files judged by the human subset, the fee recognised into FGCF-365 only when the engagement closes.</p>
+    </div>
+  </section>
+
+  <!-- ================= 4 GOVERNANCE ================= -->
+  <section id="governance">
+    <div class="wrap">
+      <h2><span class="no">4</span>&nbsp; Futarchy governance: two regimes</h2>
+      <p>Governance uses Seer's real futarchy shape: <strong>FutarchyProposal contracts on Gnosis Chain</strong>, sDAI collateral, conditional YES/NO token pairs over FGCF-365 (adopt versus status quo), and no invalid outcome. A proposal is adopted when the market prices FGCF-365-with-the-proposal above FGCF-365-without-it, under one of two regimes:</p>
+      <div class="twrap">
+        <table>
+          <tr><th>Parameter</th><th>Base regime (ordinary proposals)</th><th>Strict regime (spending, security parameters, pause ratification)</th></tr>
+          <tr><td>Measurement</td><td>TWAP over the final 5-day window (GIP-145)</td><td>TWAP over 7 days (PIP-72)</td></tr>
+          <tr><td>Adoption threshold</td><td>YES ≥ NO + 1% relative materiality (GIP-145)</td><td>YES ≥ NO + 5% relative materiality</td></tr>
+          <tr><td>Liquidity floor</td><td>≥ $100,000 combined (KIP-76), measured as a <strong>time-weighted minimum</strong></td><td>max($250,000, 30× the budget-line value), 14-day hold (or 20× with a 21-day hold)</td></tr>
+          <tr><td>Execution</td><td>On adoption</td><td>7-day execution delay, with price re-verification at execution</td></tr>
+          <tr><td>Below floor</td><td colspan="2">Proposal <strong>fails-waiting</strong>: it is not measured against fictitious liquidity; it waits until real liquidity suffices.</td></tr>
+        </table>
+      </div>
+      <p class="scrollhint">Tables scroll sideways on small screens.</p>
+      <p><strong>Why two regimes.</strong> The base rules carry live precedents, but adversarial testing showed they are not enough for proposals that move money: the measured manipulation cost under base rules was <strong>$626 against a $25,000 gain</strong>. The strict regime raises the worst-case attack cost to <strong>1.05× the gain</strong>, verified across three re-test rounds under attacker-favourable assumptions.</p>
+      <p><strong>Oracle parameters.</strong> FGCF questions on Reality.eth carry a minimum initial bond of $1,000, backed by an indexed resolution-defence line in the Treasury. Disputes escalate to a dedicated Kleros FGCF court with juror stake ≥ $500 and three appeal rounds — on a general court, the bribery break-even fell to $84,000 in an adverse test round; the dedicated court raises it to 1.58× the value at stake.</p>
+    </div>
+  </section>
+
+  <!-- ================= 5 SPENDING ================= -->
+  <section id="spending">
+    <div class="wrap">
+      <h2><span class="no">5</span>&nbsp; Spending controls &amp; the human brake</h2>
+      <ul>
+        <li>All funds sit in Gnosis Chain treasury/escrow contracts, denominated in sDAI, publicly auditable. Engagement payments leave only from that engagement's own escrow.</li>
+        <li>Agent allowances are programmed per 30-day epoch: <strong>min(15,000 sDAI, 25% × free treasury balance)</strong>, with a standing line for routine operations.</li>
+        <li>Any single payment above <strong>min(10,000 sDAI, 10% × free treasury balance)</strong> requires a futarchy-approved budget line under the strict regime. No manual exceptions.</li>
+        <li>Escrow releases are <strong>isolated per award</strong>: an objection freezes only its own award, against a bond of <strong>at least 3% of the disputed award</strong> (a $25 bond was measured freezing a $5.87M pool with 3,474× damage leverage; 3% restores coverage to ≥1.35×).</li>
+        <li><strong>Cancellation retention is locked to information milestones</strong>; after the juror verdict is published, retention is 100%.</li>
+        <li><strong>Winner/applicant deposit: $750</strong> = max($375, 3% × the average award), forfeited on proven fraud, combined with 95% cluster/dust rejection.</li>
+        <li>Disputes run Reality.eth → Kleros Court. There is no appeal to any human body outside this path.</li>
+      </ul>
+      <h3>Human intervention: bounded and priced</h3>
+      <p>Humans appear in exactly three places: as <strong>jurors</strong>, whose judgement is sampled, bonded, and median-aggregated; as <strong>sponsors</strong>, who choose the final recipients from the assessed shortlist; and as the <strong>guardian</strong> — an emergency brake that may only <strong>pause</strong> new markets and new spending, for at most <strong>72 hours</strong>. Every pause must be ratified by a futarchy market under the strict regime within 7 days or it lapses and the guardian bond — <strong>max(3,000 sDAI, 0.125% × the largest pool currently running), capped at 10,000 sDAI</strong> — is forfeited. Two unratified pauses within 90 days trigger automatic guardian key rotation. A pause does not stop running proposals' TWAP clocks, execution-delay countdowns, or escrow releases that are already final.</p>
+    </div>
+  </section>
+
+  <!-- ================= 6 VALIDATION ================= -->
+  <section id="validation">
+    <div class="wrap">
+      <h2><span class="no">6</span>&nbsp; Validation: tested before it was finalised</h2>
+      <p>Every parameter in this plan survived a three-round re-test in which assumptions were shifted 25–50% in the attacker's favour. Several did not survive in their first form; the plan carries the corrected values.</p>
+
+      <h3>Simulations</h3>
+      <p>The fee sweep (8 rates × 7 regimes × 36 months), mechanism stress tests of the six non-fee mechanisms, and a 19-vector adversarial security battery — all published in runnable form in the evidence pack.</p>
+
+      <h3>The 19-vector red team — and the hole it found</h3>
+      <div class="callout">
+        <p><strong>Fee wash of FGCF-365.</strong> A sponsor cycling its own engagement funding could inflate the metric by <strong>+$117,900 per Zcash-scale cycle at a cost of only $2,958</strong> — the single most dangerous attack found, because it targets the metric every governance market settles on. The §2 recognition rules (settlement accounting at close, mandatory refund netting, zero contribution from cancellations) close it by construction: in re-testing across three assumption regimes, including multi-sponsor collusion, wash cycles yielded ΔFGCF of exactly zero. A residual genuine-fee variant is bounded by the rule that no entity's net position in an FGCF-referencing market may exceed 10% of that market's liquidity floor.</p>
+      </div>
+      <p class="small">Residual risks are stated plainly in the plan (§9): rubric capture remains the highest residual risk; thin markets degrade every futarchy defence, and the fail-waiting rule converts that failure into delay rather than capture.</p>
+
+      <h3>Empirical check: replayed on two real Seer futarchy markets</h3>
+      <p>The tests above are simulations. As a final check, the base and strict adoption rules were also replayed against reality: the complete trade tapes of the two completed GnosisDAO futarchy markets Seer has run — <strong>GIP-145</strong>, the vote that approved Seer's own futarchy pilot, and <strong>GIP-143</strong>, the karpatkey termination question. The tapes were reconstructed from on-chain swap logs and cross-validated against the indexer, agreeing at a 0.008% median price error. Both proposals were in fact approved.</p>
+      <div class="stats">
+        <div class="stat"><span class="v">30,805</span><span class="l">Trades in the GIP-145 tape (GIP-143: 12,665 swaps in its GNO pools)</span></div>
+        <div class="stat"><span class="v">0.35 pp</span><span class="l">By how little the base regime missed GIP-143's real outcome (ratio 1.0065 vs the 1% bar)</span></div>
+        <div class="stat"><span class="v">$9,130</span><span class="l">Total traded in the pilot's final five days — the pilot itself would not have met the $100,000 floor</span></div>
+        <div class="stat"><span class="v">$63–88</span><span class="l">Cost of flipping a final-window verdict at the flow actually observed, under base rules</span></div>
+      </div>
+      <div class="twrap">
+        <table>
+          <tr><th>Market</th><th>Base regime (5-day TWAP, 1%)</th><th>Strict regime (7-day TWAP, 5%)</th><th>Actual outcome</th></tr>
+          <tr><td>GIP-145 (Seer's pilot)</td><td><strong>Adopted</strong> — ratio 1.0238, clearing the bar by 1.38 pp</td><td>Not adopted — ratio 1.0241 against the 5% bar</td><td>Approved</td></tr>
+          <tr><td>GIP-143 (karpatkey)</td><td>Not adopted — ratio 1.0065, missing the 1% bar by 0.35 pp</td><td>Not adopted — ratio 1.0049</td><td>Approved</td></tr>
+        </table>
+      </div>
+      <p class="scrollhint">Tables scroll sideways on small screens.</p>
+      <p>This is read as calibration, not failure. Real futarchy decisions are carried by margins of <strong>0.5–2.4 pp</strong>, so the base bar of 1% is set where real markets actually decide. The strict bar of 5% is deliberately a constitutional-class bar whose companion rule is fail-waiting: on markets this thin, the correct strict-regime outcome is "wait for depth". And manipulation resistance in practice is carried by the liquidity floor being real — which is why the floor is measured as a time-weighted minimum rather than trusted to TWAP parameters alone.</p>
+    </div>
+  </section>
+
+  <!-- ================= 7 DOCUMENTS ================= -->
+  <section id="documents">
+    <div class="wrap">
+      <h2><span class="no">7</span>&nbsp; Documents &amp; evidence</h2>
+      <p>The full operating plan — thesis, metric, revenue model, agent system, governance, spending controls, security testing, the 90-day launch sequence, and the validation appendix — plus everything needed to re-run its numbers:</p>
+      <div class="cta">
+        <a class="btn fill" href="plan.html">Full plan (HTML)</a>
+        <a class="btn ghost" href="plan.pdf">Full plan (PDF)</a>
+        <a class="btn ghost" href="https://github.com/xerses-sesrex/foreguild-evidence-pack">Evidence pack (GitHub)</a>
+      </div>
+      <p class="small" style="margin-top:1rem">The evidence pack publishes, in runnable form, every script, raw output and test battery behind the parameters in this plan — the fee sweep, the mechanism stress tests, the 19-vector red-team report, the FGCF-365 reference implementation, and the full real-market replay (method, per-test tables, and the scripts that regenerate both tapes from chain data).</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p><strong>Foreguild — The Selection Desk.</strong> Independent non-internal entry for the Seer Foreguild FAO Operating Plan Contest (Poidh Base bounty #1531). This document describes an intended operating model; it does not describe an existing product, audited contracts, or realised revenue.</p>
+    <p><a href="plan.html">Full plan (HTML)</a> · <a href="plan.pdf">Full plan (PDF)</a> · <a href="https://github.com/xerses-sesrex/foreguild-evidence-pack">Evidence pack</a></p>
+  </div>
+</footer>
+
+<script>
+  // Sticky-nav shadow once the page scrolls. Nothing else.
+  (function () {
+    var h = document.getElementById('siteheader');
+    function onScroll() { h.classList.toggle('scrolled', window.scrollY > 4); }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  })();
+</script>
+</body>
+</html>

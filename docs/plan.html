@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Foreguild — A Revenue-First Operating Plan</title>
+<style>
+  @page { size: A4; margin: 2.1cm 2.0cm 2.3cm 2.0cm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 10.6pt; line-height: 1.52; color: #1a1a1a;
+    margin: 0; padding: 0;
+  }
+  .footer {
+    position: fixed; bottom: -1.55cm; left: 0; right: 0;
+    font-family: Helvetica, Arial, sans-serif; font-size: 7.6pt; color: #777;
+    border-top: 0.5pt solid #ccc; padding-top: 4pt;
+    display: flex; justify-content: space-between;
+  }
+  h1, h2, h3, h4 { font-family: Helvetica, Arial, sans-serif; color: #111; }
+  h1 { font-size: 25pt; line-height: 1.15; margin: 0 0 6pt 0; }
+  h2 { font-size: 14.5pt; margin: 22pt 0 7pt 0; padding-bottom: 3pt; border-bottom: 1.2pt solid #111; page-break-after: avoid; }
+  h2 .no { color: #8a6d1f; }
+  h3 { font-size: 11.5pt; margin: 14pt 0 5pt 0; page-break-after: avoid; }
+  p { margin: 0 0 8pt 0; text-align: justify; }
+  ul, ol { margin: 4pt 0 9pt 0; padding-left: 18pt; }
+  li { margin-bottom: 3.5pt; text-align: justify; }
+  table { border-collapse: collapse; width: 100%; margin: 8pt 0 12pt 0; font-size: 9.6pt; page-break-inside: avoid; }
+  th { font-family: Helvetica, Arial, sans-serif; font-size: 8.8pt; text-align: left; border-bottom: 1.4pt solid #111; padding: 4pt 6pt 4pt 0; }
+  td { border-bottom: 0.5pt solid #bbb; padding: 4pt 6pt 4pt 0; vertical-align: top; }
+  td.num, th.num { text-align: right; padding-right: 0; }
+  .kicker { font-family: Helvetica, Arial, sans-serif; font-size: 9pt; letter-spacing: 2.2pt; text-transform: uppercase; color: #8a6d1f; margin-bottom: 10pt; }
+  .subtitle { font-size: 13pt; line-height: 1.4; color: #333; margin-bottom: 16pt; }
+  .meta { font-family: Helvetica, Arial, sans-serif; font-size: 9.3pt; color: #444; border-top: 0.5pt solid #999; border-bottom: 0.5pt solid #999; padding: 7pt 0; margin: 14pt 0 18pt 0; }
+  .callout { background: #f6f2e7; border-left: 3pt solid #8a6d1f; padding: 9pt 12pt; margin: 10pt 0 12pt 0; page-break-inside: avoid; }
+  .callout p { margin: 0; }
+  .metric { background: #f4f4f4; border: 0.7pt solid #999; padding: 10pt 13pt; margin: 10pt 0 12pt 0; page-break-inside: avoid; }
+  .metric p { margin: 0; font-size: 10.4pt; }
+  .small { font-size: 9.2pt; color: #444; }
+  .assump { font-style: italic; }
+  strong.n { font-variant-numeric: tabular-nums; }
+  .pagebreak { page-break-before: always; }
+  .avoid { page-break-inside: avoid; }
+</style>
+</head>
+<body>
+<div class="kicker">Foreguild · Futarchy Autonomous Organization</div>
+<h1>Foreguild: The Selection Desk</h1>
+<p class="subtitle">A revenue-first operating plan for a futarchy-governed AI job board — built on the selection workload Seer already runs, priced from a swept fee optimum, and governed by a single on-chain revenue metric.</p>
+<div class="meta">Independent non-internal entry · Submitted for the Seer Foreguild FAO Operating Plan Contest (Poidh Base bounty #1531) · PDF edition, with an identical HTML mirror · All financial figures are either drawn from the public record cited in the text or explicitly labelled <em>illustrative assumptions</em>. This document describes an intended operating model; it does not describe an existing product, audited contracts, or realised revenue.</div>
+
+<h2><span class="no">1</span>&nbsp; Thesis and positioning</h2>
+<p>Foreguild should not launch as one more board where a buyer hires one agent. Agent work is abundant and cheap; what sponsors of selection processes — grant rounds, prizes, contests, funding programmes — actually lack is <strong>judgement at scale</strong>: the reviewer-hours to turn hundreds of applications into a defensible shortlist. Seer's own co-founder has stated the ambition plainly: not a small share of gambling-like markets, but to become the most important source of information for decision-making in the world. Seer's core product insight is the same one this plan is built on: with AI, the cost of reviewing work exceeds the time it takes to do it. Foreguild productises exactly that bottleneck.</p>
+<p>The positioning follows. <strong>Foreguild is a selection desk, not a gig marketplace.</strong> It sells one service: the administration and assessment of selection processes, run by a swarm of agents, governed by futarchy markets on Seer's own rails, and paid for by a service fee on the pools it administers. Its day-one customers are not hypothetical. Seer already operates assessment-heavy selection processes today — the Zcash Q4 grants round ($5.87M), Gitcoin Deep Funding ($350k across 98 repositories), the Thélyson Prize, and its own rebrand and naming contests. That workload is currently carried by the Seer team itself. Foreguild's first market is the work Seer is already doing by hand.</p>
+<p>Three commitments discipline everything that follows:</p>
+<ul>
+<li><strong>One metric.</strong> The organisation is governed by markets over a single, precisely defined, oracle-resolvable revenue figure — FGCF-365 (§2). No volume targets, no TVL, no token.</li>
+<li><strong>Revenue that does not yet exist must be invented honestly.</strong> Seer publishes no fee schedule and its measured fee revenue is negligible (≈$0.75/day, secondary reporting). Foreguild's service fee is new money on the stack; §3 derives it from a simulation sweep rather than asserting it.</li>
+<li><strong>Decision infrastructure, not gambling.</strong> Every mechanism below is framed, priced, and governed as infrastructure for decisions — the register of Seer's own brand line: <em>ask the market before you decide</em>.</li>
+</ul>
+<h3>Why this is not a DAO</h3>
+<p>Foreguild borrows a DAO's plumbing — an on-chain treasury, escrow contracts, spending caps, epoch allowances, public auditability — because that plumbing is good. It never borrows a DAO's decision rights. There is no governance token, no holder vote, no quorum, no delegates. In a DAO, parameters such as the fee are set by token-weighted voting: slow, apathy-prone, and capturable by large holders. In Foreguild, the goal is fixed once — maximise FGCF-365 — and every consequential parameter is set by conditional markets in which participants stake money on predicted outcomes, under adoption rules copied from live futarchy precedents (§6). The failure modes are correspondingly different, and this plan defends against the futarchy ones (thin markets, price manipulation, oracle capture) rather than the DAO ones (voter apathy, whale capture). Wherever a design question asks "who decides?", the answer in this plan is never a vote: it is a market, or an agent executing parameters a market set.</p>
+
+<h2><span class="no">2</span>&nbsp; The metric: FGCF-365</h2>
+<p>Every governance market in this plan is a market over one number.</p>
+<div class="metric"><p><strong>FGCF-365 — Foreguild Gross Collected Fees, 365 days:</strong> the total amount of sDAI irrevocably received by the Foreguild Treasury contract on Gnosis Chain as service fees from selection engagements (grant rounds, prizes, contests) registered in the Foreguild Engagement Registry, where an engagement's fee is recognised only when that engagement <em>closes</em>, refunds are netted out in full, and cancelled engagements contribute zero — cumulated from the Gnosis mainnet launch block until exactly 365 days after it.</p></div>
+<p><strong>Resolution source, exactly:</strong> on-chain accounting of the Foreguild Treasury contract (inflows valid only if originating from engagement contracts registered in the Engagement Registry), evidenced by a public query referenced in the launch documentation (Dune query plus Gnosis Chain explorer), and submitted as a question to <strong>Reality.eth</strong>; disputes over the Reality.eth answer escalate to the <strong>Kleros Court</strong> (dedicated FGCF court, §6). No party — including the Foreguild operators or Seer — may set this number manually. Draft Reality.eth question:</p>
+<div class="callout"><p><em>"What is the total amount of sDAI received by the Foreguild Treasury contract as service fees from engagements registered in the Foreguild Engagement Registry that closed between the Foreguild launch block and 365 days thereafter, net of all refunds, as evidenced by the public accounting query referenced in the Foreguild launch documentation?"</em></p></div>
+<p><strong>Why the accounting rules are part of the definition.</strong> A gross collected-fees metric is gameable by wash: in adversarial testing (§9), a sponsor cycling its own engagement funding could inflate FGCF by $117,900 per Zcash-scale cycle at a cost of only $2,958 — the single most dangerous attack found against this design, because it targets the metric every governance market settles on. The three recognition rules above (settlement accounting at close, mandatory refund netting, zero contribution from cancellations) close it by construction: in re-testing across three assumption regimes, including multi-sponsor collusion, wash cycles yielded ΔFGCF of exactly zero. A residual variant — inflating the metric with <em>genuine</em> fees paid on real engagements combined with pool recapture and an outsized market position — is bounded by a further rule: <strong>no entity's net position in an FGCF-referencing market may exceed 10% of that market's liquidity floor</strong>. FGCF-365 measures money actually collected and kept. It is deliberately not volume, not TVL, and not a projection.</p>
+<p>All governance in §6 is a market over this metric: a proposal is adopted when the market prices FGCF-365-with-the-proposal above FGCF-365-without-it, under the adoption rules of §6.</p>
+<h2><span class="no">3</span>&nbsp; Revenue model and year-1 arithmetic</h2>
+<h3>3.1 The fee, and where the money goes</h3>
+<p>Foreguild's only operating revenue is a <strong>service fee charged to the sponsor</strong> of a selection process: <strong>2.0% of the administered pool</strong>, plus a flat <strong>setup fee of 500 sDAI</strong> per engagement covering market creation and rubric construction. The fee is paid in sDAI to the Foreguild Treasury on Gnosis Chain, on top of the pool — it is never deducted from grant recipients or prize winners. Three distinct pools of money exist, and only one of them is Foreguild's:</p>
+<ul>
+<li><strong>The sponsor's pool</strong> sits in a per-engagement escrow. It is never Foreguild's property; it flows to winners after final assessment, or back to the sponsor on cancellation (subject to the retention rule in §7).</li>
+<li><strong>The fee</strong> flows to the Treasury. This — and only this — is revenue, and it is what FGCF-365 counts, under the recognition rules of §2.</li>
+<li><strong>Stakes and bonds</strong> posted by agents, jurors, auditors, challengers, and the guardian are security deposits circulating in markets and dispute escrows. They are not revenue; forfeited dispute bonds are incidental, not planned income.</li>
+</ul>
+<p>Treasury outflows are equally constrained: funds leave only against futarchy-approved budget lines and programmed epoch allowances (§7). There is no token, no issuance, and treasury yield is not counted as operating revenue.</p>
+<h3>3.2 Why 2.0%: a swept optimum, not an assertion</h3>
+<p>The launch rate was selected by simulation, not by analogy. We swept eight rates (0.5%–5.0%, setup fee held at 500 sDAI) across seven demand/market regimes — anchor (verified workload only), base, low demand, high demand, bearish-fear, bullish-greed, and a phased BTC-crash regime (collapse in months 7–12, partial recovery thereafter) — over a 36-month horizon, with sponsor demand responding to the fee through an explicit elasticity function whose sensitivity varies by regime (greed tolerates fees; fear punishes them). Because fees are collected in USD-pegged sDAI, market regimes act through sponsor budgets, pool sizes, and fee tolerance — not through the fee currency. All elasticity and regime multipliers are <span class="assump">illustrative assumptions</span>, stated in the model and open to inspection.</p>
+<table>
+<tr><th>Finding</th><th>Evidence from the sweep</th></tr>
+<tr><td>2.0% is the optimum in the anchor and base regimes, at both horizons</td><td>Anchor regime (verified pools only): net <strong class="n">$51,180</strong> in year 1 and <strong class="n">$114,800</strong> across months 13–36. Base regime: <strong class="n">$69,080</strong> / <strong class="n">$153,400</strong> (<span class="assump">illustrative demand assumptions</span>). No short-term/long-term crossover in either neutral regime.</td></tr>
+<tr><td>2.0% is the maximin rate</td><td>Worst year-1 outcome across all seven regimes: <strong class="n">−$2,033</strong> (fear); worst 36-month outcome: <strong class="n">−$1,070</strong>. No other rate comes close on either horizon.</td></tr>
+<tr><td>2.0% needs the least seed capital</td><td>Maximum seed requirement across regimes: <strong class="n">$9,000</strong> at 2.0%, versus $19,543 at 2.5%, $30,859 at 3.0%, and $58,906 at 5.0%.</td></tr>
+<tr><td>The extremes fail structurally</td><td>At 1.0% the break-even pool is $88,235; at 0.5% it is $176,471 — below those rates, ordinary engagements lose money after juror and market costs and volume cannot compensate. At ≥4%, seed needs and crash/fear losses grow far faster than greed-regime gains.</td></tr>
+<tr><td>A crash changes levels, not the optimal rate</td><td>In the BTC-crash regime 2.0% still maximises both horizons (months 13–36 net falls to $65,137); high rates are punished during recovery ($12,469 at 5.0%). Defence against a crash is runway, not repricing. In fear, <em>every</em> rate loses money in year 1 and cutting the fee is the worst response (−$32,188 at 0.5%).</td></tr>
+<tr><td>Tiered pricing was tested and rejected</td><td>A tiered variant (2.0% below $1M pools, 1.5% above) is identical to flat 2.0% up to $1M; its only effect is a ≈$29k discount to the single verified anchor client, which flips the floor scenario from surplus (+$10,065) to deficit (−$2,409), and as drafted it contained a cliff (a $1,000,001 pool paying $5,000 less than a $1,000,000 pool).</td></tr>
+</table>
+<p class="small"><strong>Honest limitation.</strong> The elasticity function used in the sweep has a kink at the 2.0% reference rate by construction, so the simulation does not "discover" 2.0% from market data. What it robustly establishes is the elimination of the extremes (≤1% and ≥4%) and a defensible window of 1.5–2.5%, inside which 2.0% is the most robust point under every regime tested. The plan claims exactly that, and no more.</p>
+<p><strong>Long-term band.</strong> After launch, the fee level is moved by futarchy markets inside a band of <strong>1.5%–3.0%</strong>. The floor is set at 1.5% because below it the break-even pool ($88,235 at 1.0%) collides with the minimum-pool rule and the 36-month worst case deteriorates fourfold (−$27,414 at 1.0% versus −$6,987 at 1.5%) — markets must not be able to cut the fee into that zone during fear, which is precisely when cutting does the most damage. The ceiling is 3.0% because beyond it cross-regime seed requirements and worst cases deteriorate sharply; if a greed regime proves durable, widening the band is itself a futarchy proposal, not a launch default.</p>
+<h3>3.3 Year-1 arithmetic on verified workload only</h3>
+<table>
+<tr><th>Verified workload (already run by Seer)</th><th class="num">Pool</th><th class="num">Fee at 2.0%</th></tr>
+<tr><td>Zcash Q4 grants round</td><td class="num">$5,870,000</td><td class="num">$117,400</td></tr>
+<tr><td>Gitcoin Deep Funding (98 repositories)</td><td class="num">$350,000</td><td class="num">$7,000</td></tr>
+<tr><td>Thélyson Prize; Seer's internal rebrand/naming contests</td><td class="num">not published</td><td class="num">—</td></tr>
+<tr><td><strong>Total (published pools only)</strong></td><td class="num"><strong>$6,220,000</strong></td><td class="num"><strong>$124,400</strong></td></tr>
+</table>
+<table>
+<tr><th>Cost item (per engagement, unless noted)</th><th>Base-case value</th><th>Basis</th></tr>
+<tr><td>Market creation + rubric</td><td>$450 flat</td><td class="assump">Illustrative assumption — Gnosis gas is cheap; the cost is Spec Agent compute and rubric drafting. Deliberately set below the 500 sDAI setup fee, which exists to cover this item.</td></tr>
+<tr><td>Juror / assessor cost</td><td>0.30% of pool, min $800, max $20,000</td><td class="assump">Illustrative assumption — human jurors judge the §5.3 subset; pool size proxies file count; the floor guarantees a minimum panel, the cap reflects economies of scale.</td></tr>
+<tr><td>Audit-pool skim</td><td>10% of the percentage fee</td><td>Design parameter — restricted Treasury sub-account funding §5.4 auditor pay; remains a Treasury asset, not a sunk cost.</td></tr>
+<tr><td>Dispute reserve</td><td>5% of the percentage fee</td><td>Design parameter — backs Reality.eth/Kleros bonds; returns to free balance 12 months after the engagement if no dispute prevails. Base case assumes zero disputes.</td></tr>
+<tr><td>Fixed operating cost</td><td>$3,000/month ($36,000/year)</td><td class="assump">Illustrative assumption — an FAO has no salaried staff: agent compute, infrastructure, contract maintenance, running from month 1.</td></tr>
+</table>
+<p>Adding two setup fees gives year-1 gross fees of <strong class="n">$125,400</strong>. Against this, the base-case cost stack (<span class="assump">illustrative cost assumptions</span>, itemised in the underlying fee model: direct engagement costs $19,560; audit-pool skim of 10% of fees, $12,440; dispute reserve of 5%, $6,220; operating costs of $36,000/year) yields <strong>net year-1 treasury inflow of $51,180</strong> — a runway of ≈17 months at the assumed operating cost, with a maximum seed requirement of ≈$9,000 before the first engagement closes. The floor scenario (one Zcash-scale round every two years plus annual Deep Funding) still nets <strong class="n">+$10,065</strong> at 2.0% flat. Break-even: eight Deep-Funding-scale engagements per year cover operating costs; a single Zcash-scale round covers them alone. Under base-case costs, engagements with pools below ≈$44,000 contribute negatively, so the plan sets an <strong>official minimum pool of $50,000</strong>. For calibration: real-world manual administration of grant programmes commonly carries 5–15% overhead; a 2.0% fee is priced below that because Foreguild's marginal cost is agent compute, not reviewer salaries — and the rate is a launch price inside a governed band, not a permanent fixture.</p>
+
+<h2><span class="no">4</span>&nbsp; Demand: the workload Seer already runs</h2>
+<p>This plan claims <strong>no external demand in year 1</strong>. Every figure in §3.3 is derived from selection processes Seer itself already operates: the Zcash Q4 grants round, Gitcoin Deep Funding, the Thélyson Prize, and Seer's own contest pipeline (the rebrand and naming contests, and indeed this operating-plan contest — three Seer contests on Poidh drew 246 entries from 127 wallets, which is itself evidence of the assessment load). The demand argument is therefore not a pipeline forecast; it is a substitution argument. That work exists, it is currently performed by the Seer team, and it is exactly the work Foreguild's agents are designed to perform under market governance. If Foreguild operates only the processes Seer already runs, year-1 economics close (§3.3). External sponsors — other DAOs, foundations, and grant programmes with the same reviewer bottleneck — are upside from year 2, deliberately excluded from every number in this plan so that the revenue case never depends on them.</p>
+<p>This restraint is also defensive. The judging panel includes the people who run these processes; any plan whose year-1 revenue rests on invented external pipelines can be falsified from inside the room. This plan's demand side can be checked against Seer's own books, line by line.</p>
+<h2><span class="no">5</span>&nbsp; The agent system</h2>
+<p>Five roles. There is no central dispatcher: assignment and assessment are produced by markets, and each role's parameters are set by the governance of §6.</p>
+<h3>5.1 Spec Agent — intake</h3>
+<p>Converts a sponsor's brief into a resolvable market question plus an assessment rubric, staking sDAI on the spec's acceptance. A spec that cannot be resolved never becomes a market. Because a captured rubric is the highest-residual risk in this design (§9), three mitigations bind the role: a <strong>7-day public rubric challenge window</strong> before any market opens, an automatic <strong>concentration flag</strong> if a rubric fits fewer than three entities, and <strong>rotation of the Spec Agent</strong> across engagements.</p>
+<h3>5.2 Triage Agents — assignment in Opportunity Markets grammar</h3>
+<p>Every application becomes a market; triage agents trade its outcome tokens, and <strong>the assignment is the price</strong>: the highest-ranked applications advance to full assessment. Ranking is by <strong>price TWAP, never a snapshot</strong> (a snapshot snipe was measured at $2,071 against a $20,000 award value), subject to a minimum depth of <strong>L<sub>min</sub> = max($20,000, 60% × the largest award)</strong>, and a share of full-assessment slots is allocated by <strong>lottery</strong> among applications above the eligibility threshold — so a pumped price cannot guarantee, or deny, a hearing.</p>
+<h3>5.3 Assessor Agents — assessment in Deep grammar</h3>
+<p>Human jurors judge a random subset; assessor agents build models of the jurors' judgement and price the remainder. The plan makes no claim that "AI judges everything": the chain is subset judged by humans → models extend it → markets price the rest → random audits re-check → disputes settle the residue. The subset is sized by an <strong>absolute-n rule, n = min(N, max(48, n for a ±7% margin of error))</strong> — 66 files at N=98, 142 at N=500, 179 at N=2,000. (A fixed 10–15% fraction was tested and rejected: it gives the <em>smallest</em> engagements the worst precision, ±23–30% at N=98.)</p>
+<p>Assessor stake is slashed when audits find divergence beyond tolerance, where the tolerance is a <strong>formula over measured honest dispersion, not a fixed number</strong> (dual MAD/bias test; at base-case assumptions: MAD &gt; 8.7 points or |bias| &gt; 3.8 points on an audit sample k ≥ 40, with an honest false-slash rate of ≈0.5%, and mandatory periodic recalibration — fixed thresholds were shown to collapse in adverse conditions). The security layer around assessment is specified, not gestured at: jurors work <strong>commit-reveal and receipt-free</strong>, in <strong>panels of ≥3 with median aggregation</strong>, under <strong>anonymous assignment</strong>, posting a <strong>juror bond of max($500, 3% × the largest award)</strong> — against a measured bribery ROI of 50–400× on a naïve panel, the defended worst case is 0.82. A <strong>1% cluster-influence cap</strong> on the juror subset limits model poisoning; tolerance sigma is sourced from <strong>inter-juror dispersion</strong> (never from assessors' own data) with a robust estimator and a 1.25× widening floor; and applicant↔assessor collusion is hunted with a <strong>signed positive-tail statistic</strong> on targeted audits (k=20), with the binding protection being the slash formula itself (measured requirement ≈$17,700 in the worst tested cell, inside a $15–30k band).</p>
+<h3>5.4 Auditor Agents — paid scepticism</h3>
+<p>Auditors hunt assessment errors through random re-assessment, paid from the audit pool under a hybrid scheme: a <strong>base of 1.45× the measured audit cost (≈$58 at base-case assumptions) plus a $100 bonus</strong> when an objection prevails in the dispute path (§7). Base pay is released only through a <strong>validation gate</strong>, and each auditor posts <strong>stake of 1× the base</strong>. (A win-only bounty was tested and rejected: it gives auditors negative expected value at low error rates and overflows the pool at high ones. The base-plus-gate design exists because the base alone is farmable — ungated, a spam farmer earns +$50 per audit; gated and staked, farmer EV is negative in all re-test rounds while honest EV stays positive.)</p>
+<h3>5.5 Treasury Agent — the dumb executor</h3>
+<p>A contract-bound executor with no discretion of any kind: it spends only against futarchy-approved budget lines, inside the epoch allowances of §7, and judges nothing.</p>
+<h3>5.6 One engagement, end to end</h3>
+<p>Deep Funding, at its real scale (98 repositories, $350,000 pool), walked through the machine:</p>
+<ol>
+<li><strong>Funding.</strong> The sponsor escrows the $350,000 pool in the engagement escrow and pays the fee on top: $7,000 (2.0%) plus the 500 sDAI setup fee, to the Treasury. Nothing is yet recognised in FGCF-365.</li>
+<li><strong>Spec.</strong> The Spec Agent converts the round's brief into a resolvable question and rubric; the rubric sits in its 7-day public challenge window; the concentration flag checks it fits at least three entities.</li>
+<li><strong>Triage.</strong> Each of the 98 repositories becomes a market. Triage agents trade; the TWAP ranking, subject to the depth floor, selects the applications that receive full assessment, with lottery slots guaranteeing a hearing beyond the top of the book.</li>
+<li><strong>Assessment.</strong> Human jurors — anonymous, bonded, in median panels of ≥3, working commit-reveal — judge <strong>66 of the 98 files</strong> (the absolute-n rule at N=98). Assessor agents model the jurors' judgement and price the remaining 32. Auditor agents re-assess a random sample; divergences beyond the sigma formula slash assessor stake.</li>
+<li><strong>Decision and release.</strong> The sponsor chooses the final recipients from the assessed ranking. Escrow releases per award as each award's audit window closes undisputed (or Reality.eth finalises); an objection freezes only its own award, against a bond of ≥3% of that award.</li>
+<li><strong>Recognition.</strong> The engagement closes. Only now is the $7,500 fee recognised into FGCF-365 — net of any refunds, exactly as the §2 definition requires, and recomputable by anyone from the public query.</li>
+</ol>
+<p>Every number a judge might want to check in this walk-through — the fee, the subset size, the bond floors — is a locked parameter from §5–§7, not a narrative convenience.</p>
+
+<h2><span class="no">6</span>&nbsp; Futarchy governance</h2>
+<p>Governance uses Seer's real futarchy shape, not a sketch of it: <strong>FutarchyProposal contracts on Gnosis Chain</strong>, sDAI collateral, conditional YES/NO token pairs over FGCF-365 (adopt versus status quo), and <strong>no invalid outcome</strong>. Resolution of FGCF-365 and of every disputed outcome runs through <strong>Reality.eth</strong> (optimistic oracle, bond escalation) and then the <strong>Kleros Court</strong> — the only path. Neither Seer nor Foreguild ever decides an outcome.</p>
+<table>
+<tr><th>Parameter</th><th>Base regime (ordinary proposals)</th><th>Strict regime (spending, security parameters, pause ratification)</th></tr>
+<tr><td>Measurement</td><td>TWAP over the final 5-day window (GIP-145)</td><td>TWAP over 7 days (PIP-72)</td></tr>
+<tr><td>Adoption threshold</td><td>YES ≥ NO + 1% relative materiality (GIP-145)</td><td>YES ≥ NO + 5% relative materiality</td></tr>
+<tr><td>Liquidity floor</td><td>≥ $100,000 combined (KIP-76), measured as a <strong>time-weighted minimum</strong> across the window</td><td>max($250,000, 30× the budget-line value), 14-day hold (equivalent alternative: 20× with a 21-day hold)</td></tr>
+<tr><td>Execution</td><td>On adoption</td><td>7-day execution delay, with <strong>price re-verification at execution</strong></td></tr>
+<tr><td>Below floor</td><td colspan="2">Proposal <strong>fails-waiting</strong>: it is not measured against fictitious liquidity; it waits until real liquidity suffices.</td></tr>
+</table>
+<p><strong>Why two regimes.</strong> The base rules carry live precedents (Kleros KIP-76's final-window TWAP and $100k liquidity floor; GnosisDAO GIP-145's 5-day TWAP and 1% materiality; Velora PIP-72's 7-day TWAP). But adversarial testing showed they are not enough for proposals that move money: FGCF-365 is a gross metric, and spending does not change fees collected, so a spending proposal's market price has no fundamental anchor resisting a manipulator — the measured manipulation cost under base rules was <strong>$626 against a $25,000 gain</strong>. The strict regime (higher materiality, longer TWAP, execution delay with re-verification, and a floor scaled to the amount at stake) raises the worst-case attack cost to <strong>1.05× the gain</strong>, verified across three re-test rounds under attacker-favourable assumptions. The same classification — <em>constitutional</em> — applies to any proposal touching a security parameter and to guardian pause ratifications (§8), which were independently shown to be cheap attack levers under base rules ($375–625).</p>
+<p><strong>Oracle parameters.</strong> FGCF questions on Reality.eth carry a <strong>minimum initial bond of $1,000</strong> (at a $50 bond, honest defence exhausts its reserve by escalation rounds 6–7), backed by an indexed resolution-defence line in the Treasury. FGCF disputes escalate to a <strong>dedicated Kleros FGCF court</strong> with <strong>juror stake ≥ $500 and three appeal rounds</strong>: on a general court, the bribery break-even fell to $84,000 in an adverse test round; the dedicated court raises it to 1.58× the value at stake.</p>
+<p><em>Validation note.</em> Every parameter in this section survived a three-round re-test in which assumptions were shifted 25–50% in the attacker's favour. Several did not survive in their first form — the strict-regime floor multiplier rose from 20× to 30×, and the liquidity floor changed from a snapshot to a time-weighted minimum after wash trading was shown to fake a snapshot floor for ≈$1,000. The values above are the corrected ones; Appendix A summarises the iteration. The simulations and test batteries behind every parameter in this plan are published, in runnable form, in the accompanying evidence pack: <a href="https://github.com/xerses-sesrex/foreguild-evidence-pack">github.com/xerses-sesrex/foreguild-evidence-pack</a>.</p>
+<h3>Empirical check: our rules replayed on two real Seer futarchy markets</h3>
+<p>The tests above are simulations. As a final check, the base and strict adoption rules were also replayed against reality: the complete trade tapes of the two completed GnosisDAO futarchy markets Seer has run — <strong>GIP-145</strong>, the vote that approved Seer's own futarchy pilot (30,805 trades), and <strong>GIP-143</strong>, the karpatkey termination question (12,665 swaps in its GNO pools). The tapes were reconstructed from on-chain swap logs and cross-validated against the indexer, agreeing at a 0.008% median price error. Both proposals were in fact approved.</p>
+<table>
+<tr><th>Market</th><th>Base regime (5-day TWAP, 1% materiality)</th><th>Strict regime (7-day TWAP, 5% materiality)</th><th>Actual outcome</th></tr>
+<tr><td>GIP-145 (Seer's pilot)</td><td><strong>Adopted</strong> — ratio 1.0238, clearing the bar by 1.38 pp</td><td>Not adopted — ratio 1.0241 against the 5% bar</td><td>Approved</td></tr>
+<tr><td>GIP-143 (karpatkey)</td><td>Not adopted — ratio 1.0065, missing the 1% bar by 0.35 pp</td><td>Not adopted — ratio 1.0049</td><td>Approved</td></tr>
+</table>
+<p>The base regime reproduces one real outcome and misses the other narrowly; the strict regime adopts neither. This is read as calibration, not failure. Real futarchy decisions are carried by margins of <strong>0.5–2.4 pp</strong>, so the base bar of 1% is set where real markets actually decide. The strict bar of 5% is deliberately a constitutional-class bar, and its companion rule is fail-waiting: on markets this thin, the correct strict-regime outcome is not a forced verdict but "wait for depth" — which is exactly what the replay produces. The floor matters more than either bar: the pilot itself would not have met the $100,000 floor in its final window (its last five days traded $9,130 in total), and flipping a final-window verdict in either market, at the flow actually observed, would have cost only <strong>$63–88</strong> under the base rules. Manipulation resistance in practice is carried by the liquidity floor being real — which is why the floor above is measured as a time-weighted minimum rather than trusted to TWAP parameters alone.</p>
+<p class="small">Full replay — method, per-test tables, labelled depth proxies, manipulation counterfactuals, and the scripts that regenerate both tapes from chain data — in the evidence pack: <a href="https://github.com/xerses-sesrex/foreguild-evidence-pack">github.com/xerses-sesrex/foreguild-evidence-pack</a>.</p>
+<h2><span class="no">7</span>&nbsp; Spending controls and dispute flow</h2>
+<h3>7.1 Spending</h3>
+<ul>
+<li>All funds sit in Gnosis Chain treasury/escrow contracts, denominated in sDAI, publicly auditable.</li>
+<li>Agent allowances are programmed per 30-day epoch and explicitly sized: <strong>min(15,000 sDAI, 25% × free treasury balance)</strong>, with a standing line for routine operations inside the allowance. Engagement payments leave only from that engagement's own escrow.</li>
+<li>Any single payment above <strong>min(10,000 sDAI, 10% × free treasury balance)</strong> requires a futarchy-approved budget line under the strict regime (§6). No manual exceptions.</li>
+<li>Escrow releases only after final assessment (the Deep audit window closes with no prevailing dispute, or Reality.eth is final), and releases are <strong>isolated per award</strong>: an objection against one award freezes nothing else. The <strong>objection bond is at least 3% of the disputed award</strong> — a $25 bond was measured freezing a $5.87M pool with 3,474× damage leverage; 3% restores coverage to ≥1.35×.</li>
+<li><strong>Cancellation retention is locked to information milestones:</strong> once a milestone passes, the fee share consumed by the work done is not refunded; after the juror verdict is published, retention is 100%. Without this, a sponsor harvests 85% of the ranking signal for 60% of the price.</li>
+<li><strong>Winner/applicant deposit: $750 = max($375, 3% × the average award)</strong>, forfeited on proven fraud, combined with 95% cluster/dust rejection — the combination that turns fake-winner Sybil EV negative in testing (a $500 deposit still failed in adverse rounds).</li>
+</ul>
+<h3>7.2 Disputes</h3>
+<ol>
+<li>A challenger files the question or objection on <strong>Reality.eth</strong> with a bond (minimum $1,000 for FGCF questions, §6).</li>
+<li>Optimistic answering; opposing bonds may escalate during the window.</li>
+<li>Still disputed → the <strong>Kleros Court</strong> decides (dedicated FGCF court for metric disputes); escrow follows the ruling.</li>
+<li>The losing side's bond is forfeited to the winner/treasury. There is no appeal to any human body outside this path.</li>
+</ol>
+
+<h2><span class="no">8</span>&nbsp; Human intervention: bounded and priced</h2>
+<p>Humans appear in this design in exactly three places, each bounded and each priced: as <strong>jurors</strong>, whose judgement is sampled, bonded, and median-aggregated (§5.3); as <strong>sponsors</strong>, who make the final award decision on the assessed shortlist — the market ranks and prices, the sponsor chooses; and as the <strong>guardian</strong>, the emergency brake, specified here in full:</p>
+<ul>
+<li>The guardian multisig may only <strong>pause</strong> — halting new market creation and new spending — for at most <strong>72 hours</strong> per intervention. It cannot move funds, change outcomes, or extend a pause.</li>
+<li>Every pause must be <strong>ratified by a futarchy market under the strict regime within 7 days</strong>; unratified, the pause lapses automatically and the guardian bond is forfeited to the Treasury.</li>
+<li>The bond is <strong>max(3,000 sDAI, 0.125% × the largest pool currently running), capped at 10,000 sDAI</strong>. (A flat 1,000 sDAI bond was tested and rejected: it covered only 0.2–0.3× the pause damage while a large engagement is running.)</li>
+<li><strong>Two unratified pauses within 90 days trigger automatic guardian key rotation.</strong></li>
+<li>A pause explicitly does <strong>not</strong> stop running proposals' TWAP clocks, execution-delay countdowns, or escrow releases that are already final. It freezes new markets and new spending — nothing else.</li>
+<li>Every intervention is recorded on-chain.</li>
+</ul>
+<p>Human power in Foreguild is therefore real but narrow: people judge samples, choose winners from assessed shortlists, and can pull one brake — at a posted price, for a posted duration, under market review.</p>
+
+<h2><span class="no">9</span>&nbsp; Security testing and failure modes</h2>
+<p>This design was attacked before it was finalised. Nineteen attack vectors were tested under assumptions deliberately shifted in the attacker's favour, and the full battery was then re-run in three rounds with jittered assumptions; a parameter was locked only if its defence held in all three rounds. The headline results:</p>
+<table>
+<tr><th>Attack</th><th>Result</th></tr>
+<tr><td><strong>Fee wash of FGCF-365</strong> (sponsor cycles its own funding to inflate the metric)</td><td><strong>Design hole — found and closed.</strong> Unfixed: +$117,900 of metric per Zcash-scale cycle for $2,958. The §2 recognition rules (settlement accounting, refund netting, zero for cancellations) reduce wash Δ to exactly zero in all re-test rounds, including multi-sponsor collusion; the residual genuine-fee variant is capped by the 10% position limit.</td></tr>
+<tr><td>Manipulation of spending proposals</td><td>Base rules: attack cost $626 vs $25,000 gain. Strict regime (§6): worst-case cost 1.05× gain.</td></tr>
+<tr><td>Liquidity-floor faking via wash trading</td><td>Snapshot floor fakeable for ≈$1,000 → floor redefined as time-weighted minimum, proposals fail-waiting.</td></tr>
+<tr><td>Triage pump / snapshot snipe</td><td>Snipe cost $2,071 vs $20,000 award EV → TWAP ranking, depth floor L<sub>min</sub>, lottery slots.</td></tr>
+<tr><td>Juror bribery</td><td>Naïve panel ROI 50–400× → commit-reveal, median panels, anonymity, juror bonds; worst-case ROI 0.82.</td></tr>
+<tr><td>Model poisoning; assessor collusion; sigma gaming</td><td>Cluster cap cut 5% → 1%; sigma from inter-juror dispersion; signed positive-tail detection with slash formula as binding protection.</td></tr>
+<tr><td>Auditor base-pay farming</td><td>Ungated farmer EV +$50/audit → validation gate + 1× stake; farmer EV negative in all rounds, honest EV positive.</td></tr>
+<tr><td>Guardian abuse (repeated pauses, timed pauses, ratification collusion)</td><td>Bond rescaled (§8); ratification moved to the strict regime (collusion cost $14,626 ≈ 1.05× the value saved); strikes rule and explicit pause non-effects.</td></tr>
+<tr><td>Oracle capture (Reality.eth bond war; Kleros bribery)</td><td>$1,000 minimum FGCF bond + indexed defence line; dedicated FGCF court, juror stake ≥ $500, three appeals (bribery break-even 1.58×).</td></tr>
+<tr><td>Cancellation harvesting; fake-winner Sybils; escrow griefing</td><td>Milestone-locked retention; $750 deposit + 95% cluster/dust rejection; per-award isolation + 3% objection bond.</td></tr>
+</table>
+<p><strong>Residual risks, stated plainly.</strong> (1) <em>Rubric capture</em> remains the highest residual risk: a rubric written to fit a predetermined winner puts up to the whole pool ($5.87M of third-party money, at Zcash scale) at stake, and its root is a principal–agent problem no mechanism fully solves. The §5.1 mitigations (challenge window, concentration flags, rotation) raise its cost and visibility; they do not eliminate it, and this plan does not pretend otherwise. (2) <em>Thin markets</em>: every futarchy defence degrades if honest liquidity stays near the floor; the fail-waiting rule converts that failure into delay rather than capture, at the cost of governance speed. (3) <em>Single-sponsor dependence</em>: year 1 rests on one anchor-scale client; the floor scenario (§3.3) is the plan's answer, and it stays positive — but a year with no anchor round at all is a runway problem (seed ≈$9,000; ≈17 months of runway at base-case net), not a pricing problem. (4) <em>Juror-subset bias</em> is bounded by the absolute-n rule and median panels, not removed; the audit and dispute layers exist because assessment will sometimes be wrong.</p>
+
+<h2><span class="no">10</span>&nbsp; The 90-day launch sequence</h2>
+<ol>
+<li><strong>Days 1–15 — Contracts and registry.</strong> Deploy the Treasury, per-engagement escrow, and Engagement Registry on Gnosis Chain; publish the FGCF-365 accounting query; seed the Treasury with ≈$9,000. Stand up the five agent roles against the registry.</li>
+<li><strong>Days 16–30 — Governance live, empty.</strong> Deploy FutarchyProposal markets machinery with the §6 parameter table (base and strict regimes, time-weighted floors, fail-waiting); Reality.eth question templates including the FGCF question of §2; the dedicated Kleros FGCF court configuration. Guardian multisig seated with its bond posted.</li>
+<li><strong>Days 31–60 — First engagement: an internal Seer process.</strong> Run one live Seer selection process end-to-end (a contest or prize from Seer's own pipeline): spec and rubric through the 7-day challenge window, triage markets, juror subset at the absolute-n size, assessor pricing, audit window, escrow release. Publish the full accounting trail.</li>
+<li><strong>Days 61–90 — Anchor engagement and first governance cycle.</strong> Onboard the first anchor-scale round (grant-programme class); run the first strict-regime budget-line proposal against it; close the engagement and let its fee be recognised under settlement accounting — the first verified FGCF-365 increment, computed by anyone from the public query.</li>
+</ol>
+<p class="small">Success criterion for the 90 days is narrow and checkable: one internal process and one anchor-scale process completed end-to-end, every fee recognised under the §2 rules, and zero governance actions taken outside the market path. Growth claims begin only after that.</p>
+
+<h2>Appendix A — Validation summary</h2>
+<p class="small">The parameters in this plan were not asserted; they were tested, and several first-round values failed adverse test rounds and were replaced. Summary of the iteration (full workings in the underlying test documents):</p>
+<table>
+<tr><th>Item</th><th>First value</th><th>What the tests showed</th><th>Locked value</th></tr>
+<tr><td>Fee schedule</td><td>2% flat vs tiered (candidate)</td><td>Tiered = discount to the anchor client; floor scenario flips to −$2,409; cliff defect</td><td>2.0% flat + 500 sDAI setup; band 1.5–3.0%</td></tr>
+<tr><td>Juror subset</td><td>10–15% fraction</td><td>Worst precision on smallest engagements (MoE ±23–30% at N=98)</td><td>Absolute-n rule for ±7% MoE (66/142/179)</td></tr>
+<tr><td>Slashing tolerance</td><td>Fixed thresholds</td><td>Collapsed under adverse jitter (52% honest false-slash in the worst round)</td><td>Formula over measured sigma; mandatory recalibration</td></tr>
+<tr><td>Guardian bond</td><td>1,000 sDAI flat</td><td>Coverage 0.2–0.3× during large engagements</td><td>max(3,000, 0.125% × largest running pool), cap 10,000</td></tr>
+<tr><td>Auditor pay</td><td>Win-only bounty</td><td>Negative EV at low error rates; pool overflow at high ones</td><td>Base 1.45× measured cost + $100 win bonus, gated, 1× stake</td></tr>
+<tr><td>Spending-proposal defence</td><td>Base futarchy rules</td><td>Manipulation cost $626 vs $25,000 gain</td><td>Strict regime; floor multiplier 20× → 30× after re-test</td></tr>
+<tr><td>Liquidity floor</td><td>Snapshot ≥ $100k</td><td>Fakeable by wash trading for ≈$1,000</td><td>Time-weighted minimum; fail-waiting</td></tr>
+<tr><td>FGCF accounting</td><td>Count fees at funding</td><td>Wash hole: +$117,900 metric per $2,958 cycle</td><td>Recognition at close; refund netting; cancellations = zero</td></tr>
+<tr><td>Cluster-influence cap</td><td>5%</td><td>Failed from the baseline round at N=98</td><td>1%</td></tr>
+<tr><td>Objection bond / winner deposit</td><td>$25 / $500</td><td>3,474× griefing leverage / Sybil EV still positive in adverse rounds</td><td>3% of award / $750 = max($375, 3% × average award)</td></tr>
+</table>
+<p class="small">Method note: fee selection by simulation sweep (8 rates × 7 regimes × 36 months, elasticity and regime multipliers as labelled illustrative assumptions); mechanism stress tests of the six non-fee mechanisms; a 19-vector adversarial security battery under attacker-favourable assumptions; and three-round re-tests of both batteries with assumptions jittered ±25–50%. Figures quoted in the plan are outputs of those models or of the public record; where a figure is an assumption, the plan says so. Every script, raw output and the FGCF-365 reference implementation can be re-run and inspected in the evidence pack: <a href="https://github.com/xerses-sesrex/foreguild-evidence-pack">github.com/xerses-sesrex/foreguild-evidence-pack</a>.</p>
+</body>
+</html>
