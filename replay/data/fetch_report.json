@@ -1,0 +1,53 @@
+{
+ "rpc_calls": 106,
+ "markets": [
+  {
+   "market": "GIP-145",
+   "address": "0x45e1064348fD8A407D6D1F59Fc64B05F633b28FC",
+   "validation": {
+    "api_final_trades": 30805,
+    "chain_swaps_total": 30805,
+    "count_delta": 0,
+    "api_volume_usd": 119923.05961992231,
+    "overlap_trades_matched": 2000,
+    "overlap_price_err_median_pct": 0.007942288447996083,
+    "overlap_price_err_mean_pct": 0.00568619944564376,
+    "overlap_price_err_p95_pct": 0.01251623025689584
+   },
+   "pools": [
+    [
+     "fail",
+     "0x76f78ec457c1b14bcf972f16eae44c7aa21d578f"
+    ],
+    [
+     "pass",
+     "0xf8346e622557763a62cc981187d084695ee296c3"
+    ]
+   ]
+  },
+  {
+   "market": "GIP-143",
+   "address": "0xa28614aa999117C555757D56A8178F271C24d7BA",
+   "validation": {
+    "api_final_trades": 19091,
+    "chain_swaps_total": 12665,
+    "count_delta": -6426,
+    "api_volume_usd": 241505.86610315662,
+    "overlap_trades_matched": 1330,
+    "overlap_price_err_median_pct": 0.007726192097065593,
+    "overlap_price_err_mean_pct": 0.00937954097366064,
+    "overlap_price_err_p95_pct": 0.01709571440539604
+   },
+   "pools": [
+    [
+     "pass",
+     "0xc53943533f0d7b709579d8574f2d651bed8265d2"
+    ],
+    [
+     "fail",
+     "0xc8eba45879f8428a980452967ee087761752969a"
+    ]
+   ]
+  }
+ ]
+}

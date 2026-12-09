@@ -19,6 +19,7 @@ assumption — and the scripts can be re-run by anyone to check.
 | `RED-TEAM-REPORT.md` | Standalone edition of the 19-vector adversarial security battery and its three-round re-test |
 | `contracts/` | FGCF-365 accounting reference implementation (Solidity, Foundry) — **unaudited, not deployed** |
 | `REPLAY-SCOUT.md` | Feasibility scouting for replaying real futarchy votes under the plan's rules |
+| `REPLAY.md` + `replay/` | The replay itself: the plan's adoption rules re-run on two real Seer futarchy markets (GIP-143, GIP-145) — fetch/eval scripts + `results.json`; raw tapes regenerable via `replay/replay_fetch.py` |
 
 ## Verification
 

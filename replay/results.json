@@ -1,0 +1,263 @@
+[
+ {
+  "market": "GIP-145",
+  "validation": {
+   "api_final_trades": 30805,
+   "chain_swaps_total": 30805,
+   "count_delta": 0,
+   "api_volume_usd": 119923.05961992231,
+   "overlap_trades_matched": 2000,
+   "overlap_price_err_median_pct": 0.007942288447996083,
+   "overlap_price_err_mean_pct": 0.00568619944564376,
+   "overlap_price_err_p95_pct": 0.01251623025689584
+  },
+  "effective_close": "2026-02-16T15:55:00+00:00",
+  "index_closesAt": "2026-01-15T00:00:00.000Z",
+  "closesAt_sensitivity_base": {
+   "window": [
+    1768003200.0,
+    1768435200.0
+   ],
+   "twap_pass_usd": 145.80366300032597,
+   "twap_fail_usd": 131.94611715718185,
+   "ratio": 1.1050242791656857,
+   "threshold": 1.01,
+   "adopted": true,
+   "margin_pp": 10.502427916568568,
+   "gap_to_threshold_pp": 9.502427916568568,
+   "coverage_pass": 1.0,
+   "coverage_fail": 0.31126157407407407,
+   "window_volume_usd": 1.4648190456387343e-08,
+   "swaps_up_to_closesAt": 4
+  },
+  "BASE": {
+   "window": [
+    1770825300.0,
+    1771257300
+   ],
+   "twap_pass_usd": 128.99747486268768,
+   "twap_fail_usd": 125.99763842279411,
+   "ratio": 1.023808671951671,
+   "threshold": 1.01,
+   "adopted": true,
+   "margin_pp": 2.3808671951671023,
+   "gap_to_threshold_pp": 1.3808671951671014,
+   "coverage_pass": 1.0,
+   "coverage_fail": 1.0,
+   "window_volume_usd": 9130.379863636696
+  },
+  "STRICT": {
+   "window": [
+    1770652500.0,
+    1771257300
+   ],
+   "twap_pass_usd": 128.52877951063618,
+   "twap_fail_usd": 125.50589425873775,
+   "ratio": 1.0240856038654773,
+   "threshold": 1.05,
+   "adopted": false,
+   "margin_pp": 2.408560386547731,
+   "gap_to_threshold_pp": -2.5914396134522732,
+   "coverage_pass": 1.0,
+   "coverage_fail": 1.0,
+   "window_volume_usd": 13330.076917921677
+  },
+  "floor_base_window": {
+   "window_days_volume_usd": [
+    2129.7757123157344,
+    798.3528870636493,
+    3245.227229458195,
+    2347.746658637403,
+    2448.718109743186,
+    290.334978734335
+   ],
+   "proxyA_implied_depth_range_per_day": [
+    [
+     8519.102849262938,
+     14198.504748771564
+    ],
+    [
+     3193.411548254597,
+     5322.352580424329
+    ],
+    [
+     12980.90891783278,
+     21634.848196387968
+    ],
+    [
+     9390.986634549612,
+     15651.64439091602
+    ],
+    [
+     9794.872438972743,
+     16324.787398287906
+    ],
+    [
+     1161.33991493734,
+     1935.5665248955665
+    ]
+   ],
+   "proxyA_min_low": 1161.33991493734,
+   "proxyA_min_high": 1935.5665248955665,
+   "proxyB_impact_depth_median_usd": 39232.394471391075,
+   "proxyB_samples": 3096,
+   "proxyC_window_volume_usd": 9130.379863636696
+  },
+  "attack_base": {
+   "delta_to_flip": 0.013808671951671014,
+   "F_observed_usd": 9130.379863636696,
+   "cost_direct_observed_flow": 63.03921016555093,
+   "cost_model_L=floor_100k": {
+    "turnover_0.15": 517.8251981876631,
+    "turnover_0.25": 863.0419969794384
+   },
+   "cost_model_L=proxyB_median": {
+    "turnover_0.15": 203.15522442524656,
+    "turnover_0.25": 338.5920407087443
+   },
+   "cost_over_ref_gains": {
+    "25000": 0.002521568406622037,
+    "100000": 0.0006303921016555092
+   }
+  },
+  "attack_strict": {
+   "delta_to_flip": 0.025914396134522732,
+   "F_observed_usd": 13330.076917921677,
+   "cost_direct_observed_flow": 172.7204468773401,
+   "cost_model_L=strict_floor": {
+    "turnover_0.15": 81630.3478237466,
+    "turnover_0.25": 136050.57970624435
+   },
+   "cost_model_L=proxyB_median": {
+    "turnover_0.15": 1067.5180022193622,
+    "turnover_0.25": 1779.1966703656037
+   },
+   "cost_over_ref_gains": {
+    "25000": 0.006908817875093604,
+    "100000": 0.001727204468773401
+   }
+  }
+ },
+ {
+  "market": "GIP-143",
+  "validation": {
+   "api_final_trades": 19091,
+   "chain_swaps_total": 12665,
+   "count_delta": -6426,
+   "api_volume_usd": 241505.86610315662,
+   "overlap_trades_matched": 1330,
+   "overlap_price_err_median_pct": 0.007726192097065593,
+   "overlap_price_err_mean_pct": 0.00937954097366064,
+   "overlap_price_err_p95_pct": 0.01709571440539604
+  },
+  "effective_close": "2025-11-28T10:40:00+00:00",
+  "index_closesAt": null,
+  "BASE": {
+   "window": [
+    1763894400.0,
+    1764326400
+   ],
+   "twap_pass_usd": 130.8048231018555,
+   "twap_fail_usd": 129.96541391052946,
+   "ratio": 1.006458712099389,
+   "threshold": 1.01,
+   "adopted": false,
+   "margin_pp": 0.6458712099389086,
+   "gap_to_threshold_pp": -0.3541287900610923,
+   "coverage_pass": 1.0,
+   "coverage_fail": 1.0,
+   "window_volume_usd": 49445.265466630306
+  },
+  "STRICT": {
+   "window": [
+    1763721600.0,
+    1764326400
+   ],
+   "twap_pass_usd": 129.69087118722658,
+   "twap_fail_usd": 129.0645669520559,
+   "ratio": 1.0048526427505338,
+   "threshold": 1.05,
+   "adopted": false,
+   "margin_pp": 0.48526427505337644,
+   "gap_to_threshold_pp": -4.514735724946628,
+   "coverage_pass": 1.0,
+   "coverage_fail": 1.0,
+   "window_volume_usd": 143206.06215061355
+  },
+  "floor_base_window": {
+   "window_days_volume_usd": [
+    32561.743915580595,
+    28949.77701718726,
+    63.02457108790888,
+    1045.6173238272697,
+    573.1221999352574,
+    218.35425922335506
+   ],
+   "proxyA_implied_depth_range_per_day": [
+    [
+     130246.97566232238,
+     217078.29277053731
+    ],
+    [
+     115799.10806874905,
+     192998.5134479151
+    ],
+    [
+     252.09828435163553,
+     420.1638072527259
+    ],
+    [
+     4182.469295309079,
+     6970.782158848465
+    ],
+    [
+     2292.4887997410297,
+     3820.8146662350496
+    ],
+    [
+     873.4170368934202,
+     1455.6950614890338
+    ]
+   ],
+   "proxyA_min_low": 252.09828435163553,
+   "proxyA_min_high": 420.1638072527259,
+   "proxyB_impact_depth_median_usd": 620313.6597258161,
+   "proxyB_samples": 5247,
+   "proxyC_window_volume_usd": 49445.265466630306
+  },
+  "attack_base": {
+   "delta_to_flip": 0.0035412879006109232,
+   "F_observed_usd": 49445.265466630306,
+   "cost_direct_observed_flow": 87.54996016973651,
+   "cost_model_L=floor_100k": {
+    "turnover_0.15": 132.79829627290962,
+    "turnover_0.25": 221.3304937881827
+   },
+   "cost_model_L=proxyB_median": {
+    "turnover_0.15": 823.7659716640178,
+    "turnover_0.25": 1372.9432861066962
+   },
+   "cost_over_ref_gains": {
+    "25000": 0.0035019984067894603,
+    "100000": 0.0008754996016973651
+   }
+  },
+  "attack_strict": {
+   "delta_to_flip": 0.04514735724946628,
+   "F_observed_usd": 143206.06215061355,
+   "cost_direct_observed_flow": 3232.6876241015107,
+   "cost_model_L=strict_floor": {
+    "turnover_0.15": 11851.181277984899,
+    "turnover_0.25": 19751.968796641497
+   },
+   "cost_model_L=proxyB_median": {
+    "turnover_0.15": 29405.798522483547,
+    "turnover_0.25": 49009.66420413925
+   },
+   "cost_over_ref_gains": {
+    "25000": 0.12930750496406043,
+    "100000": 0.03232687624101511
+   }
+  }
+ }
+]
