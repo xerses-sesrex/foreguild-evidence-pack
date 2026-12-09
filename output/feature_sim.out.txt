@@ -1,0 +1,214 @@
+==============================================================================
+UJI 1 — KETAHANAN MANIPULASI FUTARCHY
+Aturan teruji (blueprint §5): TWAP 5 hari, materialitas 1%,
+lantai likuiditas gabungan $100.000 sDAI.
+Model ASUMSI: turnover arus lawan 25%/hari dari
+likuiditas gabungan; posisi neto penyerang 50% dari arus.
+delta = celah relatif yang harus ditahan penyerang selama TWAP;
+g = kerugian FGCF sejati akibat proposal (jangkar fundamental).
+Proposal belanja: g = 0 (belanja tak mengubah fee bruto).
+==============================================================================
+
+DASAR blueprint: lantai 100 rb, TWAP 5, delta 1%
+  g=  0%: arus lawan   125.000 | biaya serang $      626 | biaya/gain: 10 rb=0.06x 25 rb=0.03x 50 rb=0.01x
+  g=  5%: arus lawan   125.000 | biaya serang $    3.751 | biaya/gain: 10 rb=0.38x 25 rb=0.15x 50 rb=0.08x
+  g= 20%: arus lawan   125.000 | biaya serang $   13.126 | biaya/gain: 10 rb=1.31x 25 rb=0.53x 50 rb=0.26x
+
+  lantai 100 rb, TWAP 7, delta 1%
+  g=  0%: arus lawan   175.000 | biaya serang $      876 | biaya/gain: 10 rb=0.09x 25 rb=0.04x 50 rb=0.02x
+  g=  5%: arus lawan   175.000 | biaya serang $    5.251 | biaya/gain: 10 rb=0.53x 25 rb=0.21x 50 rb=0.11x
+  g= 20%: arus lawan   175.000 | biaya serang $   18.376 | biaya/gain: 10 rb=1.84x 25 rb=0.74x 50 rb=0.37x
+
+  lantai 250 rb, TWAP 5, delta 1%
+  g=  0%: arus lawan   312.500 | biaya serang $    1.566 | biaya/gain: 10 rb=0.16x 25 rb=0.06x 50 rb=0.03x
+  g=  5%: arus lawan   312.500 | biaya serang $    9.378 | biaya/gain: 10 rb=0.94x 25 rb=0.38x 50 rb=0.19x
+  g= 20%: arus lawan   312.500 | biaya serang $   32.816 | biaya/gain: 10 rb=3.28x 25 rb=1.31x 50 rb=0.66x
+
+  lantai 250 rb, TWAP 7, delta 1%
+  g=  0%: arus lawan   437.500 | biaya serang $    2.191 | biaya/gain: 10 rb=0.22x 25 rb=0.09x 50 rb=0.04x
+  g=  5%: arus lawan   437.500 | biaya serang $   13.128 | biaya/gain: 10 rb=1.31x 25 rb=0.53x 50 rb=0.26x
+  g= 20%: arus lawan   437.500 | biaya serang $   45.941 | biaya/gain: 10 rb=4.59x 25 rb=1.84x 50 rb=0.92x
+
+  lantai 100 rb, TWAP 5, delta 3% (pasar jujur -2%)
+  g=  0%: arus lawan   125.000 | biaya serang $    1.886 | biaya/gain: 10 rb=0.19x 25 rb=0.08x 50 rb=0.04x
+  g=  5%: arus lawan   125.000 | biaya serang $    5.011 | biaya/gain: 10 rb=0.50x 25 rb=0.20x 50 rb=0.10x
+  g= 20%: arus lawan   125.000 | biaya serang $   14.386 | biaya/gain: 10 rb=1.44x 25 rb=0.58x 50 rb=0.29x
+
+  lantai 250 rb, TWAP 7, delta 5% (materialitas 5%)
+  g=  0%: arus lawan   437.500 | biaya serang $   11.014 | biaya/gain: 10 rb=1.10x 25 rb=0.44x 50 rb=0.22x
+  g=  5%: arus lawan   437.500 | biaya serang $   21.951 | biaya/gain: 10 rb=2.20x 25 rb=0.88x 50 rb=0.44x
+  g= 20%: arus lawan   437.500 | biaya serang $   54.764 | biaya/gain: 10 rb=5.48x 25 rb=2.19x 50 rb=1.10x
+
+Lantai likuiditas yang DIBUTUHKAN agar biaya serang >= gain
+(proposal belanja, g=0 — kasus tanpa jangkar):
+  gain $ 10.000 | TWAP 5, mat 1%                                             lantai perlu $ 1.600.000
+  gain $ 10.000 | TWAP 7, mat 1%                                             lantai perlu $ 1.142.857
+  gain $ 10.000 | TWAP 7, mat 5%                                             lantai perlu $   228.571
+  gain $ 10.000 | TWAP 7 + tunda eksekusi 7 (pasar terbuka), mat 5%          lantai perlu $   114.286
+  gain $ 25.000 | TWAP 5, mat 1%                                             lantai perlu $ 4.000.000
+  gain $ 25.000 | TWAP 7, mat 1%                                             lantai perlu $ 2.857.143
+  gain $ 25.000 | TWAP 7, mat 5%                                             lantai perlu $   571.429
+  gain $ 25.000 | TWAP 7 + tunda eksekusi 7 (pasar terbuka), mat 5%          lantai perlu $   285.714
+  gain $ 50.000 | TWAP 5, mat 1%                                             lantai perlu $ 8.000.000
+  gain $ 50.000 | TWAP 7, mat 1%                                             lantai perlu $ 5.714.286
+  gain $ 50.000 | TWAP 7, mat 5%                                             lantai perlu $ 1.142.857
+  gain $ 50.000 | TWAP 7 + tunda eksekusi 7 (pasar terbuka), mat 5%          lantai perlu $   571.429
+
+Paket usulan proposal belanja: lantai = max($250 rb, 12x nilai baris),
+materialitas 5%, TWAP 7 hari + tunda eksekusi 7 hari (pasar terbuka):
+  baris $ 10.000: lantai $  250.000 -> biaya serang $   21.951 = 2.20x gain
+  baris $ 25.000: lantai $  300.000 -> biaya serang $   26.341 = 1.05x gain
+  baris $ 50.000: lantai $  600.000 -> biaya serang $   52.683 = 1.05x gain
+
+==============================================================================
+UJI 2 — SAMPLING PENILAIAN GRAMMAR DEEP (subset juror 10-15%)
+Statistik: margin of error (MoE) proporsi berkas-di-atas-ambang,
+kepercayaan 95%, p=0,5 (kasus terburuk), koreksi populasi finit.
+==============================================================================
+
+N = 98 berkas
+  subset 10.0% (n=  10): MoE = ±29.5%
+  subset 12.5% (n=  12): MoE = ±26.6%
+  subset 15.0% (n=  15): MoE = ±23.4%
+  perlu MoE ±5%: n =   79 (81% dari N)
+  perlu MoE ±7%: n =   66 (67% dari N)
+  perlu MoE ±10%: n =   49 (50% dari N)
+
+N = 500 berkas
+  subset 10.0% (n=  50): MoE = ±13.2%
+  subset 12.5% (n=  62): MoE = ±11.7%
+  subset 15.0% (n=  75): MoE = ±10.4%
+  perlu MoE ±5%: n =  218 (44% dari N)
+  perlu MoE ±7%: n =  142 (28% dari N)
+  perlu MoE ±10%: n =   81 (16% dari N)
+
+N = 2000 berkas
+  subset 10.0% (n= 200): MoE = ±6.6%
+  subset 12.5% (n= 250): MoE = ±5.8%
+  subset 15.0% (n= 300): MoE = ±5.2%
+  perlu MoE ±5%: n =  323 (16% dari N)
+  perlu MoE ±7%: n =  179 (9% dari N)
+  perlu MoE ±10%: n =   92 (5% dari N)
+
+Biaya subset vs review penuh (ASUMSI biaya per berkas):
+ -- $25/berkas --
+  N=   98: subset n=  49 = $   1.225 | penuh = $   2.450 | hemat 50%
+  N=  500: subset n= 142 = $   3.550 | penuh = $  12.500 | hemat 72%
+  N= 2000: subset n= 179 = $   4.475 | penuh = $  50.000 | hemat 91%
+ -- $50/berkas --
+  N=   98: subset n=  49 = $   2.450 | penuh = $   4.900 | hemat 50%
+  N=  500: subset n= 142 = $   7.100 | penuh = $  25.000 | hemat 72%
+  N= 2000: subset n= 179 = $   8.950 | penuh = $ 100.000 | hemat 91%
+
+Cek silang anggaran juror fee-model (0,30% pool, min 800, maks 20.000)
+vs subset yang sanggup dibeli anggaran itu:
+  pool $  350.000, N=  98: anggaran $  1.050 ->  @$25: n=42 (MoE ±11%)  @$50: n=21 (MoE ±19%)
+  pool $  500.000, N= 150: anggaran $  1.500 ->  @$25: n=60 (MoE ±10%)  @$50: n=30 (MoE ±16%)
+  pool $  100.000, N=  60: anggaran $    800 ->  @$25: n=32 (MoE ±12%)  @$50: n=16 (MoE ±21%)
+  pool $5.870.000, N= 300: anggaran $ 17.610 ->  @$25: sensus  @$50: sensus
+
+==============================================================================
+UJI 3 — KALIBRASI TOLERANSI SLASHING ASSESSOR (Monte Carlo)
+ASUMSI: divergensi per berkas jujur ~ N(0, 8); malas ~
+N(0, 18); adversarial: 30% berkas digeser
++12 poin. Statistik uji: MAD (rerata |divergensi|)
+dan rerata bertanda (bias). Ambang = nilai harap jujur + 3 sigma.
+Trials per sel: 20000 (seed 20261209).
+==============================================================================
+
+k = 25 berkas audit: ambang MAD > 9.3 poin, |bias| > 4.8 poin
+  salah-slash assessor JUJUR : 0.48%
+  deteksi assessor MALAS     : 99.37%
+  deteksi ADVERSARIAL parsial: 34.52%
+  deteksi adversarial dlm 2 ronde audit independen: 57.12%
+
+k = 40 berkas audit: ambang MAD > 8.7 poin, |bias| > 3.8 poin
+  salah-slash assessor JUJUR : 0.50%
+  deteksi assessor MALAS     : 100.00%
+  deteksi ADVERSARIAL parsial: 54.23%
+  deteksi adversarial dlm 2 ronde audit independen: 79.06%
+
+k = 50 berkas audit: ambang MAD > 8.4 poin, |bias| > 3.4 poin
+  salah-slash assessor JUJUR : 0.44%
+  deteksi assessor MALAS     : 100.00%
+  deteksi ADVERSARIAL parsial: 64.95%
+  deteksi adversarial dlm 2 ronde audit independen: 87.72%
+
+==============================================================================
+UJI 4 — EKONOMI GUARDIAN (pause 72 jam, bond 1.000 sDAI)
+Kadaluarsa engagement dari fee-model/template: 8 engagement/thn
+(Zcash + Deep Funding + 2x pool 500 rb + 4x pool 100 rb).
+Kerusakan = nilai-waktu pool tertahan (ASUMSI 6%/thn x
+3 hari) + friksi peluncuran tertunda (ASUMSI
+$500/hari) bila ada peluncuran terjadwal.
+Catatan: bond hangus masuk TREASURY, kerusakan ditanggung
+sponsor/penerima — penerima kompensasi != pihak yang dirugikan.
+==============================================================================
+  Tidak ada engagement berjalan              kerusakan $      0 | bond 1.000 menutup infx | bond usulan $  2.500 menutup infx
+  Deep Funding berjalan (pool 350 rb)        kerusakan $    173 | bond 1.000 menutup 5.8x | bond usulan $  2.500 menutup 14.5x
+  Deep Funding + peluncuran terjadwal        kerusakan $  1.673 | bond 1.000 menutup 0.6x | bond usulan $  2.500 menutup 1.5x
+  Zcash berjalan (pool 5,87 jt)              kerusakan $  2.895 | bond 1.000 menutup 0.3x | bond usulan $  5.870 menutup 2.0x
+  Zcash + peluncuran terjadwal               kerusakan $  4.395 | bond 1.000 menutup 0.2x | bond usulan $  5.870 menutup 1.3x
+
+Aturan usulan: bond = max(2.500 sDAI, 0,1% x pool engagement
+terbesar yang sedang berjalan), plafon 10.000 sDAI.
+
+==============================================================================
+UJI 5 — KOMPATIBILITAS INSENTIF AUDITOR
+Blueprint §4: auditor dibayar dari audit pool HANYA bila
+keberatannya menang. Skim pool = 10% pct fee (fee-model §2.2);
+pool tahun-1 dasar = $12.440 (fee-model §2.4).
+ASUMSI: biaya/audit $40, P(menang|error) 80%, intensitas audit 20% dari berkas.
+==============================================================================
+Total berkas/thn (ASUMSI per engagement, DF=98 terverifikasi): 938; audit/thn: 188
+Deep Funding sendirian: skim $700 vs biaya dasar 20 audit — pool WAJIB lintas-engagement
+(sub-akun Treasury, fee-model §3.1) atau engagement kecil bangkrut.
+
+Menang-saja B=1.000:
+  e=1%: EV/audit $  -32.0 | kemenangan/thn   1.5 | total bayar $   1.504 (pool $12.440) OK
+  e=3%: EV/audit $  -16.0 | kemenangan/thn   4.5 | total bayar $   4.512 (pool $12.440) OK
+  e=5%: EV/audit $    0.0 | kemenangan/thn   7.5 | total bayar $   7.520 (pool $12.440) OK
+
+Menang-saja B=1.667 (BEP pd e=3%):
+  e=1%: EV/audit $  -26.7 | kemenangan/thn   1.5 | total bayar $   2.507 (pool $12.440) OK
+  e=3%: EV/audit $    0.0 | kemenangan/thn   4.5 | total bayar $   7.522 (pool $12.440) OK
+  e=5%: EV/audit $   26.7 | kemenangan/thn   7.5 | total bayar $  12.536 (pool $12.440) MELEBIHI POOL
+
+Menang-saja B=2.500:
+  e=1%: EV/audit $  -20.0 | kemenangan/thn   1.5 | total bayar $   3.760 (pool $12.440) OK
+  e=3%: EV/audit $   20.0 | kemenangan/thn   4.5 | total bayar $  11.280 (pool $12.440) OK
+  e=5%: EV/audit $   60.0 | kemenangan/thn   7.5 | total bayar $  18.800 (pool $12.440) MELEBIHI POOL
+
+Hibrida: dasar 36/audit + bonus 600:
+  e=1%: EV/audit $    0.8 | kemenangan/thn   1.5 | total bayar $   7.670 (pool $12.440) OK
+  e=3%: EV/audit $   10.4 | kemenangan/thn   4.5 | total bayar $   9.475 (pool $12.440) OK
+  e=5%: EV/audit $   20.0 | kemenangan/thn   7.5 | total bayar $  11.280 (pool $12.440) OK
+
+==============================================================================
+UJI 6 — AMBANG BELANJA 10.000 sDAI & ALLOWANCE EPOCH 30 HARI
+Ambang blueprint §6: pembayaran tunggal > 10.000 sDAI wajib
+baris anggaran FutarchyProposal. Blueprint TIDAK menetapkan
+ukuran allowance epoch — itu kanal tak-tergovernansi sebenarnya.
+==============================================================================
+
+Ambang 10.000 sebagai % saldo bebas Treasury (Skema A dasar):
+  seed (bln 3)     saldo $   9.000: ambang tetap = 111% saldo | usulan min(10 rb, 10%) = $    900 | allowance usulan min(15 rb, 25%) = $  2.250
+  bln 12           saldo $  51.180: ambang tetap = 20% saldo | usulan min(10 rb, 10%) = $  5.118 | allowance usulan min(15 rb, 25%) = $ 12.795
+  bln 24           saldo $ 108.580: ambang tetap = 9% saldo | usulan min(10 rb, 10%) = $ 10.000 | allowance usulan min(15 rb, 25%) = $ 15.000
+  bln 36           saldo $ 165.980: ambang tetap = 6% saldo | usulan min(10 rb, 10%) = $ 10.000 | allowance usulan min(15 rb, 25%) = $ 15.000
+
+Inventaris pembayaran tunggal > 10.000 pada tahun dasar
+(dari arus fee-model; frekuensi = hitungan, bukan simulasi):
+  Penyemaian likuiditas pasar futarchy (lantai gabungan 100 rb)  1x/thn
+  Batch bayar juror Zcash bila dibayar sekaligus (biaya 18-20 rb) 1x/thn
+  Pembelian audit/infrastruktur besar (ASUMSI)                   2x/thn
+  TOTAL proposal baris anggaran terpicu ambang: ±4x/tahun
+  Siklus satu proposal >= 5 hari TWAP + jendela Reality.eth
+  (±8-10 hari) -> beban governance 3-4x/tahun TIDAK menyumbat.
+  Biaya juror per-juror (bukan batch) selalu < ambang: pembayaran
+  ke juror individual pada pool terbesar pun ratusan sDAI.
+
+==============================================================================
+SELESAI — semua angka di atas adalah output program ini;
+konstanta ASUMSI berlabel di kepala berkas feature_sim.py.
+==============================================================================

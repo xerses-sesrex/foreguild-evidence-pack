@@ -1,0 +1,77 @@
+==============================================================================
+1. TARIF EFEKTIF (fee total / pool) — Skema A vs Skema B
+==============================================================================
+        Pool |        Fee A   Eff A |        Fee B   Eff B
+------------------------------------------------------------------------------
+       5,000 |          600  12.00% |          600  12.00%
+      10,000 |          700   7.00% |          700   7.00%
+      25,000 |        1,000   4.00% |        1,000   4.00%
+      50,000 |        1,500   3.00% |        1,500   3.00%
+     100,000 |        2,500   2.50% |        2,500   2.50%
+     250,000 |        5,500   2.20% |        5,500   2.20%
+     350,000 |        7,500   2.14% |        7,500   2.14%
+     500,000 |       10,500   2.10% |       10,500   2.10%
+   1,000,000 |       20,500   2.05% |       20,500   2.05%
+   2,000,000 |       40,500   2.02% |       30,500   1.52%
+   5,870,000 |      117,900   2.01% |       88,550   1.51%
+
+Catatan cliff Skema B: pool tepat $1.000.000 -> fee B $20.500;
+pool $1.000.001 -> fee B $15.500. Melintasi ambang justru menurunkan
+fee absolut sebesar $5.000 (efek tarif bracket ke seluruh pool).
+
+==============================================================================
+2. KONTRIBUSI BERSIH PER ENGAGEMENT (fee - biaya langsung - skim - reserve)
+==============================================================================
+-- Skema A --
+        Pool        Gross      Biaya       Skim    Reserve    Net bebas
+       5,000          600      1,250         10          5         -665
+      25,000        1,000      1,250         50         25         -325
+     100,000        2,500      1,250        200        100          950
+     350,000        7,500      1,500        700        350        4,950
+   1,000,000       20,500      3,450      2,000      1,000       14,050
+   5,870,000      117,900     18,060     11,740      5,870       82,230
+
+-- Skema B --
+        Pool        Gross      Biaya       Skim    Reserve    Net bebas
+       5,000          600      1,250         10          5         -665
+      25,000        1,000      1,250         50         25         -325
+     100,000        2,500      1,250        200        100          950
+     350,000        7,500      1,500        700        350        4,950
+   1,000,000       20,500      3,450      2,000      1,000       14,050
+   5,870,000       88,550     18,060      8,805      4,402       57,282
+
+Break-even terhadap biaya operasional tetap ASUMSI $36,000/tahun:
+  Skema A: pool 100,000: 38x/thn | pool 350,000: 8x/thn | pool 1,000,000: 3x/thn | pool 5,870,000: 1x/thn
+  Skema B: pool 100,000: 38x/thn | pool 350,000: 8x/thn | pool 1,000,000: 3x/thn | pool 5,870,000: 1x/thn
+  Pool di bawah +- $44 rb: kontribusi per engagement NEGATIF pada
+  kedua skema (lantai biaya juror 800 + biaya pasar/rubric 450
+  mengalahkan fee) — lihat baris pool 5.000 dan 25.000 di tabel.
+
+==============================================================================
+3. TAHUN-1 — KASUS DASAR (blueprint: hanya pool terverifikasi)
+   Kasus dasar  = 1x Zcash $5,87 jt + 1x Deep Funding $350 rb
+   Kasus lantai = laju tahunan: 0,5x Zcash-skala + 1x Deep Funding
+==============================================================================
+DASAR Skema A: gross    125,400 | biaya langsung   19,560 | skim   12,440 | reserve    6,220 | NET setelah ops     51,180
+DASAR Skema B: gross     96,050 | biaya langsung   19,560 | skim    9,505 | reserve    4,752 | NET setelah ops     26,232
+LANTAI Skema A: gross     66,450 | biaya langsung   10,530 | skim    6,570 | reserve    3,285 | NET setelah ops     10,065
+LANTAI Skema B: gross     51,775 | biaya langsung   10,530 | skim    5,102 | reserve    2,551 | NET setelah ops     -2,409
+
+==============================================================================
+4. SIMULASI BULANAN 36 BULAN — saldo bebas Treasury (USD setara)
+   Ops 3.000/bln sejak bulan 1; reserve rilis +12 bln; 0 sengketa.
+==============================================================================
+Skenario  Skema    GrossTh1     NetTh1       Bln12       Bln24       Bln36    Audit36  Runway36    MinSaldo
+lantai    A         125,400     51,180      51,180      26,350      77,880     25,580     26.0b     -16,050
+lantai    B          96,050     26,232      26,232         -65      26,518     19,710      8.8b     -16,050
+dasar     A         125,400     51,180      51,180     108,580     165,980     37,320     55.3b      -9,000
+dasar     B          96,050     26,232      26,232      57,218      88,202     28,515     29.4b      -9,000
+tumbuh    A         125,400     51,180      51,180     122,680     223,330     45,320     74.4b      -9,000
+tumbuh    B          96,050     26,232      26,232      71,318     145,552     36,515     48.5b      -9,000
+
+Catatan modal awal: pada skenario dasar, saldo menyentuh titik
+terendah -9,000 (bulan 3) sebelum engagement pertama
+masuk — Treasury butuh modal awal/talangan sebesar itu (ASUMSI modal
+awal tidak dimodelkan; ini kebutuhan desain, bukan angka revenue).
+Runway36 = saldo bebas bulan-36 / biaya ops bulanan (bulan bertahan
+bila inflow berhenti total setelah bulan ke-36).

@@ -1,0 +1,166 @@
+====================================================================================================
+SIMULASI FEE LEBAR FOREGUILD — sweep tarif x rezim pasar (36 bulan)
+Setup fee tetap 500 sDAI/engagement di semua tarif. Fee dalam sDAI
+(terpeg USD): harga BTC tidak memukul revenue langsung; rezim bekerja
+lewat volume demand, ukuran pool, dan toleransi fee sponsor.
+Semua parameter rezim & elastisitas = ASUMSI berlabel, bukan data.
+====================================================================================================
+
+Profil elastisitas per rezim (eps_low <= 2% acuan / eps_high > 2%):
+  Profil                        eps_low  eps_high
+  dasar / jangkar / crash-awal     0.70      1.50
+  demand-rendah                    0.90      1.70
+  demand-tinggi                    0.50      1.20
+  bearish-fear                     1.10      2.00
+  bullish-greed                    0.35      0.90
+  crash-kolaps (bln 7-12)          1.30      2.20
+  crash-pulih (bln 13-24)          1.00      1.80
+  crash-akhir (bln 25-36)          0.80      1.60
+
+Pengali demand relatif terhadap laju pada tarif acuan 2%:
+     Fee | dasar / jangkar /  |       bearish-fear |      bullish-greed | crash-kolaps (bln 
+    0,5% |               2.00x |               2.00x |               1.62x |               2.00x
+    1,0% |               1.62x |               2.00x |               1.27x |               2.00x
+    1,5% |               1.22x |               1.37x |               1.11x |               1.45x
+    2,0% |               1.00x |               1.00x |               1.00x |               1.00x
+    2,5% |               0.72x |               0.64x |               0.82x |               0.61x
+    3,0% |               0.54x |               0.44x |               0.69x |               0.41x
+    4,0% |               0.35x |               0.25x |               0.54x |               0.22x
+    5,0% |               0.25x |               0.16x |               0.44x |               0.13x
+  (plafon kejenuhan ASUMSI: 2.0x — pasar proses
+   seleksi terbatas; memotong tarif tidak melipatgandakan putaran)
+
+====================================================================================================
+POOL BREAK-EVEN PER TARIF (kontribusi per engagement >= 0)
+Lantai kebijakan MIN_POOL = $50.000 (warisan fee-model.md). Di bawah
+tarif +-1,8%, pool break-even MELEBIHI lantai kebijakan: engagement
+antara $50 rb dan pool break-even tetap merugi walau diterima.
+====================================================================================================
+  Fee  0,5%: pool break-even $176,471
+  Fee  1,0%: pool break-even $88,235
+  Fee  1,5%: pool break-even $58,824
+  Fee  2,0%: pool break-even $44,118
+  Fee  2,5%: pool break-even $35,294
+  Fee  3,0%: pool break-even $29,412
+  Fee  4,0%: pool break-even $22,059
+  Fee  5,0%: pool break-even $17,647
+
+====================================================================================================
+HASIL PER REZIM — NET Treasury setelah ops (USD setara)
+NetTh1 = tahun-1 (jangka pendek); Net13-36 = bulan 13-36 kumulatif
+(jangka panjang); Saldo36 = saldo bebas akhir; MinSaldo = titik
+terendah saldo (= kebutuhan modal awal bila negatif).
+====================================================================================================
+
+-- Rezim: jangkar — hanya workload terverifikasi Seer (Zcash + Deep Funding) --
+     Fee    GrossTh1      NetTh1     Net13-36      Saldo36    MinSaldo  Runway36
+    0,5%      64,200     -20,250      -34,280      -54,530     -54,530      0.0b
+    1,0%     102,669      19,737       49,578       69,315      -9,000     23.1b
+    1,5%     115,337      38,296       88,004      126,301      -9,000     42.1b
+    2,0%     125,400      51,180      114,800      165,980      -9,000     55.3b
+    2,5%     111,982      45,296      101,719      147,016      -9,000     49.0b
+    3,0%     102,117      40,234       90,624      130,858      -9,000     43.6b
+    4,0%      88,318      32,208       73,211      105,419      -9,000     35.1b
+    5,0%      78,930      26,180       60,229       86,409      -9,000     28.8b
+
+-- Rezim: dasar — netral: workload jangkar + arus menengah/kecil ASUMSI --
+     Fee    GrossTh1      NetTh1     Net13-36      Saldo36    MinSaldo  Runway36
+    0,5%      84,200     -20,150      -32,680      -52,830     -52,830      0.0b
+    1,0%     130,285      29,484       71,346      100,830      -5,838     33.6b
+    1,5%     144,691      52,912      119,804      172,717      -5,358     57.6b
+    2,0%     156,400      69,080      153,400      222,480      -5,050     74.2b
+    2,5%     139,173      62,362      138,355      200,717      -5,016     66.9b
+    3,0%     126,611      56,455      125,353      181,807      -5,020     60.6b
+    4,0%     109,177      46,951      104,678      151,628      -5,063     50.5b
+    5,0%      97,398      39,740       89,119      128,860      -5,115     43.0b
+
+-- Rezim: demand-rendah — ASUMSI: separuh laju putaran, pool sedikit menyusut --
+     Fee    GrossTh1      NetTh1     Net13-36      Saldo36    MinSaldo  Runway36
+    0,5%      36,385     -29,684      -56,129      -85,813     -85,813      0.0b
+    1,0%      64,165      -4,423       -2,803       -7,225     -12,384      0.0b
+    1,5%      65,524       3,754       13,800       17,554      -6,067      5.9b
+    2,0%      66,770       8,449       23,375       31,824      -5,652     10.6b
+    2,5%      56,772       3,835       13,211       17,047      -5,968      5.7b
+    3,0%      49,769         127        5,131        5,258      -6,232      1.8b
+    4,0%      40,486      -5,374       -6,761      -12,136     -15,233      0.0b
+    5,0%      34,526      -9,245      -15,079      -24,323     -24,323      0.0b
+
+-- Rezim: demand-tinggi — ASUMSI: putaran 1,8x, pool +10%, toleransi fee naik --
+     Fee    GrossTh1      NetTh1     Net13-36      Saldo36    MinSaldo  Runway36
+    0,5%     165,276      -3,609        7,870        4,261     -10,527      1.4b
+    1,0%     223,553      77,587      176,510      254,097      -5,529     84.7b
+    1,5%     269,639     130,785      287,703      418,488      -4,644    139.5b
+    2,0%     308,952     172,562      375,300      547,862      -3,984    182.6b
+    2,5%     294,090     172,626      374,110      546,737      -3,814    182.2b
+    3,0%     282,674     171,048      369,921      540,970      -3,726    180.3b
+    4,0%     265,824     166,425      359,120      525,545      -3,657    175.2b
+    5,0%     253,622     161,580      348,283      509,863      -3,647    170.0b
+
+-- Rezim: bearish-fear — ASUMSI: pool x0,60, putaran x0,55, eps tinggi (fear) --
+     Fee    GrossTh1      NetTh1     Net13-36      Saldo36    MinSaldo  Runway36
+    0,5%      29,546     -32,188      -61,862      -94,051     -94,051      0.0b
+    1,0%      54,692     -10,814      -16,600      -27,414     -27,414      0.0b
+    1,5%      54,779      -4,054       -2,933       -6,987     -12,060      0.0b
+    2,0%      52,492      -2,033          963       -1,070      -8,349      0.0b
+    2,5%      41,642      -7,421      -10,820      -18,241     -19,543      0.0b
+    3,0%      34,506     -11,404      -19,455      -30,859     -30,859      0.0b
+    4,0%      25,696     -16,821      -31,128      -47,949     -47,949      0.0b
+    5,0%      20,469     -20,306      -38,600      -58,906     -58,906      0.0b
+
+-- Rezim: bullish-greed — ASUMSI: pool x1,50, putaran x1,6, eps rendah (greed) --
+     Fee    GrossTh1      NetTh1     Net13-36      Saldo36    MinSaldo  Runway36
+    0,5%     158,942      15,211       45,276       60,487      -6,726     20.2b
+    1,0%     241,249     103,243      229,796      333,039      -4,929    111.0b
+    1,5%     310,457     170,778      371,895      542,673      -3,943    180.9b
+    2,0%     372,160     228,696      493,968      722,664      -3,120    240.9b
+    2,5%     379,249     244,117      525,636      769,754      -3,000    256.6b
+    3,0%     385,338     255,686      549,462      805,148      -3,000    268.4b
+    4,0%     395,442     272,452      584,105      856,558      -3,000    285.5b
+    5,0%     403,663     284,476      609,037      893,513      -3,000    297.8b
+
+-- Rezim: btc-crash — ASUMSI: kolaps bln 7-12 (x0,25), pulih parsial sesudahnya --
+     Fee    GrossTh1      NetTh1     Net13-36      Saldo36    MinSaldo  Runway36
+    0,5%      72,012     -21,559      -49,008      -70,568     -70,568      0.0b
+    1,0%     113,604      22,133       25,597       47,730      -5,838     15.9b
+    1,5%     126,570      42,712       50,349       93,061      -5,358     31.0b
+    2,0%     136,525      56,661       65,137      121,798      -5,050     40.6b
+    2,5%     121,273      50,471       51,376      101,847      -5,016     33.9b
+    3,0%     110,195      45,095       40,351       85,445      -5,020     28.5b
+    4,0%      94,872      36,533       23,998       60,532      -5,063     20.2b
+    5,0%      84,551      30,093       12,469       42,563      -5,115     14.2b
+
+====================================================================================================
+TARIF OPTIMAL PER REZIM PER HORIZON (argmax NET)
+ST = jangka pendek (tahun-1); LT = jangka panjang (bulan 13-36).
+Baris bertanda * = CROSSOVER: tarif pemenang ST dan LT berbeda.
+====================================================================================================
+  Rezim            Fee ST      NetTh1  Fee LT     Net13-36  Fee Total36
+  jangkar            2,0%      51,180    2,0%      114,800         2,0%
+  dasar              2,0%      69,080    2,0%      153,400         2,0%
+  demand-rendah      2,0%       8,449    2,0%       23,375         2,0%
+  demand-tinggi      2,5%     172,626    2,0%      375,300         2,0% *
+  bearish-fear       2,0%      -2,033    2,0%          963         2,0%
+  bullish-greed      5,0%     284,476    5,0%      609,037         5,0%
+  btc-crash          2,0%      56,661    2,0%       65,137         2,0%
+
+====================================================================================================
+KETAHANAN LINTAS REZIM PER TARIF (7 rezim, bobot sama — ASUMSI
+pembobotan: tidak ada rezim yang dianggap lebih mungkin).
+Total = jumlah NET semua rezim; Worst = rezim terburuk (maximin).
+Modal awal maks = kebutuhan seed terbesar lintas rezim.
+====================================================================================================
+     Fee     TotalTh1    WorstTh1       Total36      Worst36    SeedMaks
+    0,5%     -112,230     -32,188      -293,043      -94,051      94,051
+    1,0%      236,946     -10,814       770,371      -27,414      27,414
+    1,5%      435,183      -4,054     1,363,806       -6,987      12,060
+    2,0%      584,596      -2,033     1,811,538       -1,070       9,000
+    2,5%      571,287      -7,421     1,764,875      -18,241      19,543
+    3,0%      557,240     -11,404     1,718,627      -30,859      30,859
+    4,0%      532,374     -16,821     1,639,597      -47,949      47,949
+    5,0%      512,520     -20,306     1,577,979      -58,906      58,906
+
+Catatan: Saldo36 belum termasuk audit pool (aset terbatas) dan
+dispute reserve yang belum rilis di bulan ke-36. Engagement di
+bawah pool minimum $50 rb (pool efektif) ditolak di semua rezim;
+pada tarif rendah, engagement kecil yang lolos lantai tetap bisa
+berkontribusi negatif — lihat tabel pool break-even di atas.

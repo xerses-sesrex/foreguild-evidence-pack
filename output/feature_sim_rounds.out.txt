@@ -1,0 +1,256 @@
+==============================================================================
+UJI ULANG 3 RONDE — STRESS-TEST FITUR FOREGUILD
+Ronde 1 dijalankan juga lewat feature_sim.py asli: output
+byte-identik dengan S7 feature-test.md (terverifikasi terpisah).
+Tabel jitter ASUMSI (dasar -> ronde 2 / ronde 3):
+  turnover arus lawan/hari (M1)                    0,25 |            0,15 (-40%) |                0,35 (+40%)
+  posisi neto penyerang (M1)                       0,50 |            0,35 (-30%) |                0,65 (+30%)
+  biaya juror/berkas $ (M2)                       25/50 |         37,5/75 (+50%) |               15/30 (-40%)
+  sigma assessor jujur (M3)                         8,0 |          11,0 (+37,5%) |                 5,5 (-31%)
+  sigma assessor malas (M3)                        18,0 |            13,5 (-25%) |                22,5 (+25%)
+  fraksi+bias adversarial (M3)                30% / +12 |        22% / +9 (-25%) |           38% / +15 (+25%)
+  biaya peluang dana (M4)                        6%/thn |              9% (+50%) |                3,5% (-42%)
+  friksi peluncuran/hari (M4)                      $500 |            $750 (+50%) |                $300 (-40%)
+  biaya satu audit (M5)                             $40 |           $55 (+37,5%) |                 $28 (-30%)
+  P(keberatan menang|error) (M5)                   0,80 |            0,60 (-25%) | 0,90 (+12,5%, plafon probabilitas)
+  saldo bebas Treasury (M6)                        x1,0 |                   x0,6 |                       x1,4
+  pembelian besar >ambang/thn (M6)                    2 |                      3 |                          1
+  seed Monte Carlo (M3)                        20261209 |               20261210 |                   20261211
+==============================================================================
+
+##############################################################################
+RONDE 1 — DASAR (kondisi feature_sim.py)
+##############################################################################
+
+-- M1 Adopsi futarchy ------------------------------------------
+  (a) blueprint (100 rb/5 hr/1%): biaya $626 -> biaya/gain maks 0.06x -> vonis defisien BERDIRI
+      usulan baris $ 10.000: lantai $  250.000 biaya $   21.951 = 2.20x gain [LOLOS ]
+      usulan baris $ 25.000: lantai $  300.000 biaya $   26.341 = 1.05x gain [LOLOS ]
+      usulan baris $ 50.000: lantai $  600.000 biaya $   52.683 = 1.05x gain [LOLOS ]
+  (b) target biaya serang >= 1x gain: [LOLOS ]
+
+-- M2 Subset juror grammar Deep --------------------------------
+  (a) aturan fraksi 12,5% pada N=98: MoE +/-26.6% (>> 7%) -> vonis defisien BERDIRI (deterministik, sama di semua ronde)
+      n absolut N=   98: n=  66 -> MoE +/-6.93% [LOLOS ]
+      n absolut N=  500: n= 142 -> MoE +/-6.97% [LOLOS ]
+      n absolut N= 2000: n= 179 -> MoE +/-6.99% [LOLOS ]
+      kelayakan anggaran (lantai baru = max(800, n x biaya satuan); baris fee-model 0,30% pool, maks 20.000):
+        pool $  350.000 N=  98 n=  66 @$   25: perlu $   1.650, anggaran $   1.650 [LOLOS ]
+        pool $  350.000 N=  98 n=  66 @$   50: perlu $   3.300, anggaran $   3.300 [LOLOS ]
+        pool $  500.000 N= 150 n=  86 @$   25: perlu $   2.150, anggaran $   2.150 [LOLOS ]
+        pool $  500.000 N= 150 n=  86 @$   50: perlu $   4.300, anggaran $   4.300 [LOLOS ]
+        pool $  100.000 N=  60 n=  48 @$   25: perlu $   1.200, anggaran $   1.200 [LOLOS ]
+        pool $  100.000 N=  60 n=  48 @$   50: perlu $   2.400, anggaran $   2.400 [LOLOS ]
+        pool $5.870.000 N= 300 n= 119 @$   25: perlu $   2.975, anggaran $  17.610 [LOLOS ]
+        pool $5.870.000 N= 300 n= 119 @$   50: perlu $   5.950, anggaran $  17.610 [LOLOS ]
+      observasi: pool $100 rb pada biaya satuan tinggi $50/berkas -> kontribusi bersih $-650 (lantai juror baru menekan pool kecil; memperkuat aturan pool minimum fee-model)
+  (b) target MoE <= 7% + anggaran layak: [LOLOS ]
+
+-- M3 Toleransi slashing assessor (Monte Carlo, k=40) ----------
+      sigma jujur 8.0, malas 18.0 (rasio celah 2.25x), adversarial 30% x +12; trials 20000, seed 20261209
+      ambang tetap 8,7/3,8 (MAD>8.7, |bias|>3.8): salah-slash jujur 0.42% [LOLOS <=1%] | deteksi malas 99.98% [LOLOS >=95%] | adversarial (info) 53.00%
+      ambang rekalibrasi (MAD>8.7, |bias|>3.8): salah-slash jujur 0.43% [LOLOS <=1%] | deteksi malas 99.98% [LOLOS >=95%] | adversarial (info) 53.55%
+  (a) vonis 'angka tetap hasil kalibrasi dasar rapuh' diuji lewat varian tetap; (b) paket usulan = uji ganda + klausul rekalibrasi -> dinilai dari varian rekalibrasi: [LOLOS ]
+
+-- M4 Ekonomi guardian -----------------------------------------
+      Deep Funding             kerusakan $    173 | bond flat menutup 5.79x | bond usulan $  2.500 menutup 14.48x [LOLOS ]
+      Deep Funding + luncur    kerusakan $  1.673 | bond flat menutup 0.60x | bond usulan $  2.500 menutup 1.49x [LOLOS ]
+      Zcash                    kerusakan $  2.895 | bond flat menutup 0.35x | bond usulan $  5.870 menutup 2.03x [LOLOS ]
+      Zcash + luncur           kerusakan $  4.395 | bond flat menutup 0.23x | bond usulan $  5.870 menutup 1.34x [LOLOS ]
+  (a) bond flat 1.000 defisien (cakupan terburuk 0.23x): BERDIRI
+  (b) target cakupan usulan >= 1x (terburuk 1.34x): [LOLOS ]
+
+-- M5 Insentif auditor -----------------------------------------
+      menang-saja B=1.667: EV@e=1% $-26.7, bayar@e=5% $12.536 -> kerapuhan dua arah BERDIRI
+      hibrida usulan 36/600: e=1%: EV/audit $   0.8 [LOLOS ] | total bayar $   7.670 [LOLOS <= pool 12.440]
+      hibrida usulan 36/600: e=3%: EV/audit $  10.4 [LOLOS ] | total bayar $   9.475 [LOLOS <= pool 12.440]
+      hibrida usulan 36/600: e=5%: EV/audit $  20.0 [LOLOS ] | total bayar $  11.280 [LOLOS <= pool 12.440]
+  (b) target EV >= 0 dan bayar <= pool pada e=1-5%: [LOLOS ]
+
+-- M6 Ambang belanja & allowance epoch -------------------------
+  (a) ambang tetap 10.000 = 111% saldo bebas fase seed ($9.000) -> vonis terlalu longgar di awal BERDIRI
+      ambang usulan bln-12 = min(10 rb, 10% x $51.180) = $5.118; allowance = $12.795
+      proposal terpicu/thn = 5 [LOLOS <= 12] | outflow ter-govern $53.610 dari $55.560 = 96.5% [LOLOS >= 80%]
+      catatan: allowance fase seed = $2.250 < ops bulanan $3.000 -> standing line tetap penopang (konsisten vonis asal)
+  (b) target proposal <= 12 dan pangsa ter-govern >= 80%: [LOLOS ]
+
+##############################################################################
+RONDE 2 — MERUGIKAN / attacker-favorable
+##############################################################################
+
+-- M1 Adopsi futarchy ------------------------------------------
+  (a) blueprint (100 rb/5 hr/1%): biaya $376 -> biaya/gain maks 0.04x -> vonis defisien BERDIRI
+      usulan baris $ 10.000: lantai $  250.000 biaya $   13.201 = 1.32x gain [LOLOS ]
+      usulan baris $ 25.000: lantai $  300.000 biaya $   15.841 = 0.63x gain [GAGAL ]
+      usulan baris $ 50.000: lantai $  600.000 biaya $   31.683 = 0.63x gain [GAGAL ]
+  (b) target biaya serang >= 1x gain: [GAGAL ]
+
+-- M2 Subset juror grammar Deep --------------------------------
+  (a) aturan fraksi 12,5% pada N=98: MoE +/-26.6% (>> 7%) -> vonis defisien BERDIRI (deterministik, sama di semua ronde)
+      n absolut N=   98: n=  66 -> MoE +/-6.93% [LOLOS ]
+      n absolut N=  500: n= 142 -> MoE +/-6.97% [LOLOS ]
+      n absolut N= 2000: n= 179 -> MoE +/-6.99% [LOLOS ]
+      kelayakan anggaran (lantai baru = max(800, n x biaya satuan); baris fee-model 0,30% pool, maks 20.000):
+        pool $  350.000 N=  98 n=  66 @$ 37.5: perlu $   2.475, anggaran $   2.475 [LOLOS ]
+        pool $  350.000 N=  98 n=  66 @$   75: perlu $   4.950, anggaran $   4.950 [LOLOS ]
+        pool $  500.000 N= 150 n=  86 @$ 37.5: perlu $   3.225, anggaran $   3.225 [LOLOS ]
+        pool $  500.000 N= 150 n=  86 @$   75: perlu $   6.450, anggaran $   6.450 [LOLOS ]
+        pool $  100.000 N=  60 n=  48 @$ 37.5: perlu $   1.800, anggaran $   1.800 [LOLOS ]
+        pool $  100.000 N=  60 n=  48 @$   75: perlu $   3.600, anggaran $   3.600 [LOLOS ]
+        pool $5.870.000 N= 300 n= 119 @$ 37.5: perlu $   4.462, anggaran $  17.610 [LOLOS ]
+        pool $5.870.000 N= 300 n= 119 @$   75: perlu $   8.925, anggaran $  17.610 [LOLOS ]
+      observasi: pool $100 rb pada biaya satuan tinggi $75/berkas -> kontribusi bersih $-1.850 (lantai juror baru menekan pool kecil; memperkuat aturan pool minimum fee-model)
+  (b) target MoE <= 7% + anggaran layak: [LOLOS ]
+
+-- M3 Toleransi slashing assessor (Monte Carlo, k=40) ----------
+      sigma jujur 11.0, malas 13.5 (rasio celah 1.23x), adversarial 22% x +9; trials 20000, seed 20261210
+      ambang tetap 8,7/3,8 (MAD>8.7, |bias|>3.8): salah-slash jujur 52.52% [GAGAL <=1%] | deteksi malas 95.32% [LOLOS >=95%] | adversarial (info) 74.67%
+      ambang rekalibrasi (MAD>11.9, |bias|>5.2): salah-slash jujur 0.54% [LOLOS <=1%] | deteksi malas 19.31% [GAGAL >=95%] | adversarial (info) 5.20%
+  (a) vonis 'angka tetap hasil kalibrasi dasar rapuh' diuji lewat varian tetap; (b) paket usulan = uji ganda + klausul rekalibrasi -> dinilai dari varian rekalibrasi: [GAGAL ]
+
+-- M4 Ekonomi guardian -----------------------------------------
+      Deep Funding             kerusakan $    259 | bond flat menutup 3.86x | bond usulan $  2.500 menutup 9.66x [LOLOS ]
+      Deep Funding + luncur    kerusakan $  2.509 | bond flat menutup 0.40x | bond usulan $  2.500 menutup 1.00x [GAGAL ]
+      Zcash                    kerusakan $  4.342 | bond flat menutup 0.23x | bond usulan $  5.870 menutup 1.35x [LOLOS ]
+      Zcash + luncur           kerusakan $  6.592 | bond flat menutup 0.15x | bond usulan $  5.870 menutup 0.89x [GAGAL ]
+  (a) bond flat 1.000 defisien (cakupan terburuk 0.15x): BERDIRI
+  (b) target cakupan usulan >= 1x (terburuk 0.89x): [GAGAL ]
+
+-- M5 Insentif auditor -----------------------------------------
+      menang-saja B=1.667: EV@e=1% $-45.0, bayar@e=5% $9.402 -> kerapuhan dua arah BERDIRI
+      hibrida usulan 36/600: e=1%: EV/audit $ -15.4 [GAGAL ] | total bayar $   7.445 [LOLOS <= pool 12.440]
+      hibrida usulan 36/600: e=3%: EV/audit $  -8.2 [GAGAL ] | total bayar $   8.798 [LOLOS <= pool 12.440]
+      hibrida usulan 36/600: e=5%: EV/audit $  -1.0 [GAGAL ] | total bayar $  10.152 [LOLOS <= pool 12.440]
+  (b) target EV >= 0 dan bayar <= pool pada e=1-5%: [GAGAL ]
+
+-- M6 Ambang belanja & allowance epoch -------------------------
+  (a) ambang tetap 10.000 = 185% saldo bebas fase seed ($5.400) -> vonis terlalu longgar di awal BERDIRI
+      ambang usulan bln-12 = min(10 rb, 10% x $30.708) = $3.071; allowance = $7.677
+      proposal terpicu/thn = 6 [LOLOS <= 12] | outflow ter-govern $53.610 dari $55.560 = 96.5% [LOLOS >= 80%]
+      catatan: allowance fase seed = $1.350 < ops bulanan $3.000 -> standing line tetap penopang (konsisten vonis asal)
+  (b) target proposal <= 12 dan pangsa ter-govern >= 80%: [LOLOS ]
+
+##############################################################################
+RONDE 3 — MENGUNTUNGKAN / arah sebaliknya
+##############################################################################
+
+-- M1 Adopsi futarchy ------------------------------------------
+  (a) blueprint (100 rb/5 hr/1%): biaya $876 -> biaya/gain maks 0.09x -> vonis defisien BERDIRI
+      usulan baris $ 10.000: lantai $  250.000 biaya $   30.701 = 3.07x gain [LOLOS ]
+      usulan baris $ 25.000: lantai $  300.000 biaya $   36.841 = 1.47x gain [LOLOS ]
+      usulan baris $ 50.000: lantai $  600.000 biaya $   73.683 = 1.47x gain [LOLOS ]
+  (b) target biaya serang >= 1x gain: [LOLOS ]
+
+-- M2 Subset juror grammar Deep --------------------------------
+  (a) aturan fraksi 12,5% pada N=98: MoE +/-26.6% (>> 7%) -> vonis defisien BERDIRI (deterministik, sama di semua ronde)
+      n absolut N=   98: n=  66 -> MoE +/-6.93% [LOLOS ]
+      n absolut N=  500: n= 142 -> MoE +/-6.97% [LOLOS ]
+      n absolut N= 2000: n= 179 -> MoE +/-6.99% [LOLOS ]
+      kelayakan anggaran (lantai baru = max(800, n x biaya satuan); baris fee-model 0,30% pool, maks 20.000):
+        pool $  350.000 N=  98 n=  66 @$   15: perlu $     990, anggaran $   1.050 [LOLOS ]
+        pool $  350.000 N=  98 n=  66 @$   30: perlu $   1.980, anggaran $   1.980 [LOLOS ]
+        pool $  500.000 N= 150 n=  86 @$   15: perlu $   1.290, anggaran $   1.500 [LOLOS ]
+        pool $  500.000 N= 150 n=  86 @$   30: perlu $   2.580, anggaran $   2.580 [LOLOS ]
+        pool $  100.000 N=  60 n=  48 @$   15: perlu $     720, anggaran $     800 [LOLOS ]
+        pool $  100.000 N=  60 n=  48 @$   30: perlu $   1.440, anggaran $   1.440 [LOLOS ]
+        pool $5.870.000 N= 300 n= 119 @$   15: perlu $   1.785, anggaran $  17.610 [LOLOS ]
+        pool $5.870.000 N= 300 n= 119 @$   30: perlu $   3.570, anggaran $  17.610 [LOLOS ]
+      observasi: pool $100 rb pada biaya satuan tinggi $30/berkas -> kontribusi bersih $310 (lantai juror baru menekan pool kecil; memperkuat aturan pool minimum fee-model)
+  (b) target MoE <= 7% + anggaran layak: [LOLOS ]
+
+-- M3 Toleransi slashing assessor (Monte Carlo, k=40) ----------
+      sigma jujur 5.5, malas 22.5 (rasio celah 4.09x), adversarial 38% x +15; trials 20000, seed 20261211
+      ambang tetap 8,7/3,8 (MAD>8.7, |bias|>3.8): salah-slash jujur 0.00% [LOLOS <=1%] | deteksi malas 100.00% [LOLOS >=95%] | adversarial (info) 90.70%
+      ambang rekalibrasi (MAD>6.0, |bias|>2.6): salah-slash jujur 0.51% [LOLOS <=1%] | deteksi malas 100.00% [LOLOS >=95%] | adversarial (info) 99.66%
+  (a) vonis 'angka tetap hasil kalibrasi dasar rapuh' diuji lewat varian tetap; (b) paket usulan = uji ganda + klausul rekalibrasi -> dinilai dari varian rekalibrasi: [LOLOS ]
+
+-- M4 Ekonomi guardian -----------------------------------------
+      Deep Funding             kerusakan $    101 | bond flat menutup 9.93x | bond usulan $  2.500 menutup 24.83x [LOLOS ]
+      Deep Funding + luncur    kerusakan $  1.001 | bond flat menutup 1.00x | bond usulan $  2.500 menutup 2.50x [LOLOS ]
+      Zcash                    kerusakan $  1.689 | bond flat menutup 0.59x | bond usulan $  5.870 menutup 3.48x [LOLOS ]
+      Zcash + luncur           kerusakan $  2.589 | bond flat menutup 0.39x | bond usulan $  5.870 menutup 2.27x [LOLOS ]
+  (a) bond flat 1.000 defisien (cakupan terburuk 0.39x): BERDIRI
+  (b) target cakupan usulan >= 1x (terburuk 2.27x): [LOLOS ]
+
+-- M5 Insentif auditor -----------------------------------------
+      menang-saja B=1.667: EV@e=1% $-13.0, bayar@e=5% $14.103 -> kerapuhan dua arah BERDIRI
+      hibrida usulan 36/600: e=1%: EV/audit $  13.4 [LOLOS ] | total bayar $   7.783 [LOLOS <= pool 12.440]
+      hibrida usulan 36/600: e=3%: EV/audit $  24.2 [LOLOS ] | total bayar $   9.814 [LOLOS <= pool 12.440]
+      hibrida usulan 36/600: e=5%: EV/audit $  35.0 [LOLOS ] | total bayar $  11.844 [LOLOS <= pool 12.440]
+  (b) target EV >= 0 dan bayar <= pool pada e=1-5%: [LOLOS ]
+
+-- M6 Ambang belanja & allowance epoch -------------------------
+  (a) ambang tetap 10.000 = 79% saldo bebas fase seed ($12.600) -> vonis terlalu longgar di awal BERDIRI
+      ambang usulan bln-12 = min(10 rb, 10% x $71.652) = $7.165; allowance = $15.000
+      proposal terpicu/thn = 4 [LOLOS <= 12] | outflow ter-govern $53.610 dari $55.560 = 96.5% [LOLOS >= 80%]
+      catatan: allowance fase seed = $3.150 < ops bulanan $3.000 -> standing line tetap penopang (konsisten vonis asal)
+  (b) target proposal <= 12 dan pangsa ter-govern >= 80%: [LOLOS ]
+
+==============================================================================
+PENCARIAN KOREKSI M1 — kombinasi (pengali lantai, tunda eksekusi)
+yang lolos target di KETIGA ronde (mat 5%, TWAP 7 + tunda):
+  LOLOS: lantai = max($250 rb, 20x nilai baris), tunda 7 hari (lantai baris $50 rb = $1.000.000)
+  LOLOS: lantai = max($250 rb, 24x nilai baris), tunda 7 hari (lantai baris $50 rb = $1.200.000)
+  LOLOS: lantai = max($250 rb, 28x nilai baris), tunda 7 hari (lantai baris $50 rb = $1.400.000)
+  LOLOS: lantai = max($250 rb, 32x nilai baris), tunda 7 hari (lantai baris $50 rb = $1.600.000)
+  LOLOS: lantai = max($250 rb, 16x nilai baris), tunda 14 hari (lantai baris $50 rb = $800.000)
+  LOLOS: lantai = max($250 rb, 20x nilai baris), tunda 14 hari (lantai baris $50 rb = $1.000.000)
+  LOLOS: lantai = max($250 rb, 24x nilai baris), tunda 14 hari (lantai baris $50 rb = $1.200.000)
+  LOLOS: lantai = max($250 rb, 28x nilai baris), tunda 14 hari (lantai baris $50 rb = $1.400.000)
+  LOLOS: lantai = max($250 rb, 32x nilai baris), tunda 14 hari (lantai baris $50 rb = $1.600.000)
+  LOLOS: lantai = max($250 rb, 12x nilai baris), tunda 21 hari (lantai baris $50 rb = $600.000)
+  LOLOS: lantai = max($250 rb, 16x nilai baris), tunda 21 hari (lantai baris $50 rb = $800.000)
+  LOLOS: lantai = max($250 rb, 20x nilai baris), tunda 21 hari (lantai baris $50 rb = $1.000.000)
+  LOLOS: lantai = max($250 rb, 24x nilai baris), tunda 21 hari (lantai baris $50 rb = $1.200.000)
+  LOLOS: lantai = max($250 rb, 28x nilai baris), tunda 21 hari (lantai baris $50 rb = $1.400.000)
+  LOLOS: lantai = max($250 rb, 32x nilai baris), tunda 21 hari (lantai baris $50 rb = $1.600.000)
+  LOLOS: lantai = max($250 rb, 12x nilai baris), tunda 28 hari (lantai baris $50 rb = $600.000)
+  LOLOS: lantai = max($250 rb, 16x nilai baris), tunda 28 hari (lantai baris $50 rb = $800.000)
+  LOLOS: lantai = max($250 rb, 20x nilai baris), tunda 28 hari (lantai baris $50 rb = $1.000.000)
+  LOLOS: lantai = max($250 rb, 24x nilai baris), tunda 28 hari (lantai baris $50 rb = $1.200.000)
+  LOLOS: lantai = max($250 rb, 28x nilai baris), tunda 28 hari (lantai baris $50 rb = $1.400.000)
+  LOLOS: lantai = max($250 rb, 32x nilai baris), tunda 28 hari (lantai baris $50 rb = $1.600.000)
+  (kombinasi pertama per tunda = perubahan terkecil yang lolos)
+
+==============================================================================
+ANALITIK KOREKSI M3 — syarat celah sigma pada k=40 (aproksimasi
+normal): deteksi malas >= 95% pada salah-slash <= 1% butuh
+mu_malas - mu_jujur >= (3*sd_jujur + 1,645*sd_malas)/sqrt(k).
+  dasar   : celah mu 7.98 vs perlu 5.11 -> CUKUP; rasio sigma 2.25x; k yang dibutuhkan bila celah tetap: 16
+  ronde 2 : celah mu 1.99 vs perlu 5.26 -> KURANG; rasio sigma 1.23x; k yang dibutuhkan bila celah tetap: 278
+  ronde 3 : celah mu 13.56 vs perlu 5.10 -> CUKUP; rasio sigma 4.09x; k yang dibutuhkan bila celah tetap: 6
+  rasio sigma minimum pada k=40 (dari rumus yang sama): r >= 1,69x
+
+==============================================================================
+PENCARIAN KOREKSI M4 — (lantai, % pool, plafon) bond guardian
+yang menutup >= 1x kerusakan di semua skenario x ketiga ronde:
+  LOLOS terdekat dari usulan asal: bond = max(3.000 sDAI, 0.125% x pool terbesar berjalan), plafon 10.000 sDAI
+    ronde 1: cakupan terburuk 1.67x
+    ronde 2: cakupan terburuk 1.11x
+    ronde 3: cakupan terburuk 2.83x
+
+==============================================================================
+PENCARIAN KOREKSI M5 — pasangan (dasar, bonus) hibrida yang
+memenuhi EV >= 0 (e=1%) dan bayar <= pool (e=5%) di KETIGA ronde:
+  pasangan layak: 8 dari grid; 5 dengan margin pengaman terbesar (rasio kendala minimum):
+    dasar $58/audit + bonus $100: margin 1.06x
+    dasar $56/audit + bonus $150: margin 1.03x
+    dasar $56/audit + bonus $100: margin 1.03x
+    dasar $60/audit + bonus $100: margin 1.03x
+    dasar $58/audit + bonus $150: margin 1.02x
+  PILIHAN: dasar $58 + bonus $100 — verifikasi per ronde:
+    ronde 1: EV@e=1% $18.8 | bayar@e=5% $11.656 (pool 12.440)
+    ronde 2: EV@e=1% $3.6 | bayar@e=5% $11.468 (pool 12.440)
+    ronde 3: EV@e=1% $30.9 | bayar@e=5% $11.750 (pool 12.440)
+
+==============================================================================
+RINGKASAN STABILITAS (a = vonis asal berdiri, b = usulan lolos target)
+  M1: R1: a=YA b=YA | R2: a=YA b=TIDAK | R3: a=YA b=YA
+  M2: R1: a=YA b=YA | R2: a=YA b=YA | R3: a=YA b=YA
+  M3: R1: a=YA b=YA | R2: a=TIDAK b=TIDAK | R3: a=YA b=YA
+  M4: R1: a=YA b=YA | R2: a=YA b=TIDAK | R3: a=YA b=YA
+  M5: R1: a=YA b=YA | R2: a=YA b=TIDAK | R3: a=YA b=YA
+  M6: R1: a=YA b=YA | R2: a=YA b=YA | R3: a=YA b=YA
+==============================================================================
+SELESAI — semua angka di atas adalah output program ini.
+==============================================================================

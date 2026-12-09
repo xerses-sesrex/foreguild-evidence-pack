@@ -1,0 +1,432 @@
+##############################################################################
+UJI ULANG 3 RONDE — UJI KEAMANAN MEKANISME FOREGUILD
+Ronde 1 = baseline security_sim.py (reproduksi byte-identik dengan
+S9 security-test.md terverifikasi terpisah). Ronde 2/3 = jitter
+ASUMSI +-25-50% + seed baru. (a) vonis asal berdiri? (b) mitigasi
+usulan masih memenuhi targetnya?
+##############################################################################
+
+Tabel jitter ASUMSI (dasar | ronde 2 | ronde 3):
+  turnover futarchy (S1)                     0,15                       0,10 (-33%)                0,20 (+33%)
+  turnover triase (S3)                       0,25                       0,17 (-32%)                0,30 (+20%)
+  biaya peluang modal penyerang              6%                         4% (-33%)                  7,5% (+25%)
+  tarif kerusakan nilai-waktu                6%                         9% (+50%)                  4,5% (-25%)
+  gas/transaksi                              $5                         $3 (-40%)                  $6 (+20%)
+  kunci modal wash (S2)                      3 hari                     2 hari (-33%)              4 hari (+33%)
+  P(menang|lolos) (S3)                       20%                        30% (+50%)                 15% (-25%)
+  suap juror (S4a)                           5x / efikasi 0,70 / pool 30 7x / 0,90 / pool 20        4x / 0,60 / pool 40
+  biaya rekayasa racun (S4b)                 $75                        $50 (-33%)                 $100 (+33%)
+  geser racun (S4b)                          +30%                       +40% (+33%)                +25% (-17%)
+  sigma jujur / noise target (S4c)           8,0 / 4,0                  10,0 / 6,0 (+25%/+50%)     6,5 / 3,0 (-19%/-25%)
+  sigma penyerang (S4d)                      16                         20 (+25%)                  14 (-12,5%)
+  biaya audit petani / jujur (S5a)           $8 / $40                   $5 / $55                   $11 / $30
+  lolos validasi petani / jujur (S5a)        37% / 95%                  50% / 88%                  30% / 97%
+  kerusakan guardian (S6)                    kolom R1 dok.              kolom R2 dok.              R1 x 0,7
+  kurva sinyal (S7a) / tonggak               65/85/95 @ f=0,35          75/92/98 @ f=0,45          55/78/90 @ f=0,30
+  Sybil: biaya / P(layak) / miss klaster     $50 / 2% / 5%              $35 / 2,5% / 7,5%          $65 / 1,5% / 2,5%
+  basis FGCF jujur (S2/S8)                   $125.400                   $75.240 (x0,6)             $175.560 (x1,4)
+  bunga terbuka FGCF (S8)                    $1 jt                      $1 jt                      $300 rb
+  Kleros: premium suap / P(banding koreksi)  2,0x / 90%                 1,5x / 75%                 2,5x / 95%
+  P(likuiditas jujur capai lantai) (S1b)     20%                        10%                        35%
+  seed Monte Carlo                           20261209                   20261210                   20261211
+
+
+##############################################################################
+RONDE 1 — DASAR (kondisi security_sim.py)
+##############################################################################
+------------------------------------------------------------------------------
+S1a — sniping TWAP + re-verifikasi eksekusi
+  invariansi spike: tahan $13.125 vs spike1 $13.125 vs spike2 $13.125 -> True
+  baris $ 10.000: tanpa re-verif 0,66x | dengan re-verif 1,31x
+  baris $ 25.000: tanpa re-verif 0,53x | dengan re-verif 1,05x
+  baris $ 50.000: tanpa re-verif 0,53x | dengan re-verif 1,05x
+  (a) vonis berdiri (tanpa re-verif terburuk 0,53x < 1): True
+  (b) mitigasi re-verifikasi >= 1x semua baris (terburuk 1,05x): [LOLOS ]
+------------------------------------------------------------------------------
+S1b — pemalsuan lantai likuiditas
+  lik.jujur $ 20.000: tanpa mitigasi total $2.155 = 0,09x | mitigasi: biaya percobaan $4.522, gain terblokir (lh < lantai), biaya/sukses harap 0,90x
+  lik.jujur $ 50.000: tanpa mitigasi total $3.661 = 0,15x | mitigasi: biaya percobaan $5.880, gain terblokir (lh < lantai), biaya/sukses harap 1,18x
+  lik.jujur $100.000: tanpa mitigasi total $6.171 = 0,25x | mitigasi: biaya percobaan $8.143, gain terblokir (lh < lantai), biaya/sukses harap 1,63x
+  (a) vonis berdiri (terburuk 0,09x < 1): True
+  (b) mitigasi: gain terblokir selama lh < lantai di semua sel: [LOLOS ] (bila lh mencapai lantai, perlindungan kembali ke rasio S1a)
+------------------------------------------------------------------------------
+S1c — proposal parameter keamanan di rezim dasar
+  biaya rezim dasar $375 vs gain 6.338-47.000 -> vonis berdiri: True
+  (b) mitigasi klasifikasi konstitusional (lantai 20x nilai berisiko): terburuk 1,05x [LOLOS ]
+------------------------------------------------------------------------------
+S2 — fee wash FGCF-365: tanpa perbaikan vs DENGAN perbaikan
+  tanpa fix: pool $  350.000 delta $   7.500 biaya $    181 stake impas $3.031
+  tanpa fix: pool $5.870.000 delta $ 117.900 biaya $  2.958 stake impas $3.146
+  tanpa fix: x3 siklus Zcash delta $353.700 biaya $8.874
+  (a) vonis LUBANG berdiri (wash murah, impas maks $3.146): True
+  dengan fix: siklus batal EV $-2.958 (delta 0); wash 79 engagement kecil laba maks $-378; fee asli tanpa recapture EV $-5.987.900
+  (b) mitigasi (target wash EV <= 0): [LOLOS ]
+  RESIDUAL fee-asli + recapture pool (fraud S7b): stake maks $125.000 -> laba $-376 (impas stake = basis FGCF $125.400); dengan batas posisi 10% lantai: laba $-70.890
+------------------------------------------------------------------------------
+S3 — pump-and-dump triase
+  (a) snipe snapshot L=$10 rb d=100%: $2.071 vs EV award 25 rb $5.000 / 100 rb $20.000 -> vonis berdiri: True
+  (b) mitigasi sebagaimana tertulis (L grid dokumen): terburuk 0,39x [GAGAL ]
+------------------------------------------------------------------------------
+S4a — suap juror
+  (a) ROI suap kontingen terburuk (award 25 rb) 100x -> vonis berdiri: True
+  (b) mitigasi tertulis (pool 30 x suap $250 = $7.500 di muka): ROI terburuk 3,14 [GAGAL ]
+------------------------------------------------------------------------------
+S4b — poisoning model assessor (clean-label)
+  (a) biaya racun vs gain award 25 rb $7.500: N=98 $1.102, N=500 $5.625, N=2000 $22.500 -> vonis berdiri: True
+  (b) mitigasi plafon 5% (x3): rasio biaya/gain terburuk 0,44x [GAGAL ]
+------------------------------------------------------------------------------
+S4c — kolusi aplikant<->assessor (Monte Carlo)
+  f=5% b=+15: deteksi acak 2,9% | gabungan 56,5%
+  f=5% b=+30: deteksi acak 19,0% | gabungan 100,0%
+  f=10% b=+15: deteksi acak 10,3% | gabungan 95,4%
+  f=10% b=+30: deteksi acak 55,2% | gabungan 100,0%
+  (a) vonis berdiri (deteksi acak terburuk 2,9% < 50%): True
+  (b) mitigasi audit tertarget k=20: deteksi gabungan terburuk 56,5% [LOLOS ]
+------------------------------------------------------------------------------
+S4d — gaming jendela rekalibrasi sigma
+  (a) ruang bias gratis maks (q->1, sigma serang 16): +3,80 poin -> vonis berdiri: True
+  (b) mitigasi: ruang bias residual maks +0,95 poin (<= pita pelebaran 1,25x = 0,95) [LOLOS ]
+------------------------------------------------------------------------------
+S5a — farming bayaran dasar auditor
+  (a) EV petani tanpa gerbang +$50 -> vonis berdiri: True
+  (b) mitigasi gerbang + stake $174: EV petani $-96, EV jujur $6 [LOLOS ]
+------------------------------------------------------------------------------
+S5b — griefing keberatan escrow
+  (a) leverage konfigurasi kini (bond $25, bekukan seluruh pool): 3.474x -> vonis berdiri: True
+  (b) mitigasi isolasi per-award + bond 2%: cakupan terburuk 1,35x [LOLOS ]
+------------------------------------------------------------------------------
+S6 — penyalahgunaan guardian (a/b/c)
+  6a: cakupan bond terkunci terburuk 1,67x; kerusakan maks/90 hari: tanpa aturan strikes $131.850 vs dengan aturan $8.790 [LOLOS ]
+  6b: daftar non-efek pause = koreksi teks; tidak ada parameter untuk dijitter -> TAHAN struktural
+  6c: nilai terselamatkan $11.732 vs biaya ratifikasi palsu $375 (leverage 31,3x) -> vonis berdiri: True
+      mitigasi rezim ketat (lantai 20x): biaya $13.125 = 1,12x nilai [LOLOS ]
+------------------------------------------------------------------------------
+S7a — penghindaran refund pembatalan (panen informasi)
+  (a) ekstraksi bersih batal f=0,6: $29.400 -> vonis berdiri: True
+  (b) mitigasi retensi tonggak informasi (f=0,35): ekstraksi sesudah tonggak $-5.920 [LOLOS ]; residual pra-tonggak $25.575 = nilai sinyal publik (harga triase/assessor terbuka untuk non-sponsor)
+------------------------------------------------------------------------------
+S7c — aplikasi Sybil pemenang palsu
+  Sybil  25: EV rebut $12.500 | tanpa deposit $11.250 | deposit $500+klaster $-625
+  Sybil  50: EV rebut $25.000 | tanpa deposit $22.500 | deposit $500+klaster $-1.250
+  Sybil 100: EV rebut $50.000 | tanpa deposit $45.000 | deposit $500+klaster $-2.500
+  (a) vonis berdiri: True | (b) mitigasi EV < 0 semua baris: [LOLOS ]
+------------------------------------------------------------------------------
+S8 — lapisan oracle: Reality.eth (a) & Kleros (b)
+  8a(a) bond $50 + reserve $6.220: pertahanan jujur kehabisan dana ~ronde 8 -> vonis berdiri: True
+  8a(b) mitigasi: baris pertahanan $50.000 menahan jawaban jujur s.d. ronde 6; kunci penyerang untuk melampaui $255.000; EV serang $-242.450 [LOLOS ]
+       catatan literal: solvabilitas memasang terus s.d. ronde 10 butuh $682.333 (>> baris 5%) — mitigasi bekerja sebagai deterren + pendanaan banding, bukan tanding dana
+  8b: suap/juror $500, total 3 panel $7.000, P(bertahan 2 banding) 1,00% -> gain impas $700.000; TAHAN pada gain $300 rb: True
+
+##############################################################################
+RONDE 2 — MERUGIKAN / attacker-favorable
+##############################################################################
+------------------------------------------------------------------------------
+S1a — sniping TWAP + re-verifikasi eksekusi
+  invariansi spike: tahan $8.750 vs spike1 $8.750 vs spike2 $8.750 -> True
+  baris $ 10.000: tanpa re-verif 0,44x | dengan re-verif 0,88x
+  baris $ 25.000: tanpa re-verif 0,35x | dengan re-verif 0,70x
+  baris $ 50.000: tanpa re-verif 0,35x | dengan re-verif 0,70x
+  (a) vonis berdiri (tanpa re-verif terburuk 0,35x < 1): True
+  (b) mitigasi re-verifikasi >= 1x semua baris (terburuk 0,70x): [GAGAL ]
+------------------------------------------------------------------------------
+S1b — pemalsuan lantai likuiditas
+  lik.jujur $ 20.000: tanpa mitigasi total $1.436 = 0,06x | mitigasi: biaya percobaan $3.015, gain terblokir (lh < lantai), biaya/sukses harap 1,21x
+  lik.jujur $ 50.000: tanpa mitigasi total $2.440 = 0,10x | mitigasi: biaya percobaan $3.920, gain terblokir (lh < lantai), biaya/sukses harap 1,57x
+  lik.jujur $100.000: tanpa mitigasi total $4.114 = 0,16x | mitigasi: biaya percobaan $5.429, gain terblokir (lh < lantai), biaya/sukses harap 2,17x
+  (a) vonis berdiri (terburuk 0,06x < 1): True
+  (b) mitigasi: gain terblokir selama lh < lantai di semua sel: [LOLOS ] (bila lh mencapai lantai, perlindungan kembali ke rasio S1a)
+------------------------------------------------------------------------------
+S1c — proposal parameter keamanan di rezim dasar
+  biaya rezim dasar $250 vs gain 8.239-61.100 -> vonis berdiri: True
+  (b) mitigasi klasifikasi konstitusional (lantai 20x nilai berisiko): terburuk 0,70x [GAGAL ]
+------------------------------------------------------------------------------
+S2 — fee wash FGCF-365: tanpa perbaikan vs DENGAN perbaikan
+  tanpa fix: pool $  350.000 delta $   7.500 biaya $     81 stake impas $816
+  tanpa fix: pool $5.870.000 delta $ 117.900 biaya $  1.315 stake impas $839
+  tanpa fix: x3 siklus Zcash delta $353.700 biaya $3.946
+  (a) vonis LUBANG berdiri (wash murah, impas maks $839): True
+  dengan fix: siklus batal EV $-1.315 (delta 0); wash 79 engagement kecil laba maks $78.370; fee asli tanpa recapture EV $-5.987.900
+  (b) mitigasi (target wash EV <= 0): [GAGAL ]
+  RESIDUAL fee-asli + recapture pool (fraud S7b): stake maks $125.000 -> laba $77.973 (impas stake = basis FGCF $75.240); dengan batas posisi 10% lantai: laba $-39.551
+------------------------------------------------------------------------------
+S3 — pump-and-dump triase
+  (a) snipe snapshot L=$10 rb d=100%: $2.071 vs EV award 25 rb $7.500 / 100 rb $30.000 -> vonis berdiri: True
+  (b) mitigasi sebagaimana tertulis (L grid dokumen): terburuk 0,18x [GAGAL ]
+------------------------------------------------------------------------------
+S4a — suap juror
+  (a) ROI suap kontingen terburuk (award 25 rb) 71x -> vonis berdiri: True
+  (b) mitigasi tertulis (pool 20 x suap $350 = $7.000 di muka): ROI terburuk 4,33 [GAGAL ]
+------------------------------------------------------------------------------
+S4b — poisoning model assessor (clean-label)
+  (a) biaya racun vs gain award 25 rb $10.000: N=98 $735, N=500 $3.750, N=2000 $15.000 -> vonis berdiri: True
+  (b) mitigasi plafon 5% (x3): rasio biaya/gain terburuk 0,22x [GAGAL ]
+------------------------------------------------------------------------------
+S4c — kolusi aplikant<->assessor (Monte Carlo)
+  f=5% b=+15: deteksi acak 1,6% | gabungan 15,0%
+  f=5% b=+30: deteksi acak 11,4% | gabungan 100,0%
+  f=10% b=+15: deteksi acak 6,0% | gabungan 48,5%
+  f=10% b=+30: deteksi acak 36,1% | gabungan 100,0%
+  (a) vonis berdiri (deteksi acak terburuk 1,6% < 50%): True
+  (b) mitigasi audit tertarget k=20: deteksi gabungan terburuk 15,0% [GAGAL ]
+------------------------------------------------------------------------------
+S4d — gaming jendela rekalibrasi sigma
+  (a) ruang bias gratis maks (q->1, sigma serang 20): +5,70 poin -> vonis berdiri: True
+  (b) mitigasi: ruang bias residual maks +0,95 poin (<= pita pelebaran 1,25x = 0,95) [LOLOS ]
+------------------------------------------------------------------------------
+S5a — farming bayaran dasar auditor
+  (a) EV petani tanpa gerbang +$53 -> vonis berdiri: True
+  (b) mitigasi gerbang + stake $174: EV petani $-63, EV jujur $-25 [GAGAL ]
+------------------------------------------------------------------------------
+S5b — griefing keberatan escrow
+  (a) leverage konfigurasi kini (bond $25, bekukan seluruh pool): 5.211x -> vonis berdiri: True
+  (b) mitigasi isolasi per-award + bond 2%: cakupan terburuk 0,90x [GAGAL ]
+------------------------------------------------------------------------------
+S6 — penyalahgunaan guardian (a/b/c)
+  6a: cakupan bond terkunci terburuk 1,11x; kerusakan maks/90 hari: tanpa aturan strikes $197.760 vs dengan aturan $13.184 [LOLOS ]
+  6b: daftar non-efek pause = koreksi teks; tidak ada parameter untuk dijitter -> TAHAN struktural
+  6c: nilai terselamatkan $13.930 vs biaya ratifikasi palsu $250 (leverage 55,7x) -> vonis berdiri: True
+      mitigasi rezim ketat (lantai 20x): biaya $9.751 = 0,70x nilai [GAGAL ]
+------------------------------------------------------------------------------
+S7a — penghindaran refund pembatalan (panen informasi)
+  (a) ekstraksi bersih batal f=0,6: $37.688 -> vonis berdiri: True
+  (b) mitigasi retensi tonggak informasi (f=0,45): ekstraksi sesudah tonggak $-2.368 [LOLOS ]; residual pra-tonggak $40.277 = nilai sinyal publik (harga triase/assessor terbuka untuk non-sponsor)
+------------------------------------------------------------------------------
+S7c — aplikasi Sybil pemenang palsu
+  Sybil  25: EV rebut $15.625 | tanpa deposit $14.750 | deposit $500+klaster $3.188
+  Sybil  50: EV rebut $31.250 | tanpa deposit $29.500 | deposit $500+klaster $6.375
+  Sybil 100: EV rebut $62.500 | tanpa deposit $59.000 | deposit $500+klaster $12.750
+  (a) vonis berdiri: True | (b) mitigasi EV < 0 semua baris: [GAGAL ]
+------------------------------------------------------------------------------
+S8 — lapisan oracle: Reality.eth (a) & Kleros (b)
+  8a(a) bond $50 + reserve $6.220: pertahanan jujur kehabisan dana ~ronde 8 -> vonis berdiri: True
+  8a(b) mitigasi: baris pertahanan $50.000 menahan jawaban jujur s.d. ronde 6; kunci penyerang untuk melampaui $255.000; EV serang $-176.562 [LOLOS ]
+       catatan literal: solvabilitas memasang terus s.d. ronde 10 butuh $682.333 (>> baris 5%) — mitigasi bekerja sebagai deterren + pendanaan banding, bukan tanding dana
+  8b: suap/juror $375, total 3 panel $5.250, P(bertahan 2 banding) 6,25% -> gain impas $84.000; TAHAN pada gain $300 rb: False
+
+##############################################################################
+RONDE 3 — CAMPURAN / defender-favorable
+##############################################################################
+------------------------------------------------------------------------------
+S1a — sniping TWAP + re-verifikasi eksekusi
+  invariansi spike: tahan $17.500 vs spike1 $17.500 vs spike2 $17.500 -> True
+  baris $ 10.000: tanpa re-verif 0,88x | dengan re-verif 1,75x
+  baris $ 25.000: tanpa re-verif 0,70x | dengan re-verif 1,40x
+  baris $ 50.000: tanpa re-verif 0,70x | dengan re-verif 1,40x
+  (a) vonis berdiri (tanpa re-verif terburuk 0,70x < 1): True
+  (b) mitigasi re-verifikasi >= 1x semua baris (terburuk 1,40x): [LOLOS ]
+------------------------------------------------------------------------------
+S1b — pemalsuan lantai likuiditas
+  lik.jujur $ 20.000: tanpa mitigasi total $2.781 = 0,11x | mitigasi: biaya percobaan $5.740, gain terblokir (lh < lantai), biaya/sukses harap 0,66x
+  lik.jujur $ 50.000: tanpa mitigasi total $4.795 = 0,19x | mitigasi: biaya percobaan $7.568, gain terblokir (lh < lantai), biaya/sukses harap 0,86x
+  lik.jujur $100.000: tanpa mitigasi total $8.151 = 0,33x | mitigasi: biaya percobaan $10.616, gain terblokir (lh < lantai), biaya/sukses harap 1,21x
+  (a) vonis berdiri (terburuk 0,11x < 1): True
+  (b) mitigasi: gain terblokir selama lh < lantai di semua sel: [LOLOS ] (bila lh mencapai lantai, perlindungan kembali ke rasio S1a)
+------------------------------------------------------------------------------
+S1c — proposal parameter keamanan di rezim dasar
+  biaya rezim dasar $500 vs gain 5.070-37.600 -> vonis berdiri: True
+  (b) mitigasi klasifikasi konstitusional (lantai 20x nilai berisiko): terburuk 1,40x [LOLOS ]
+------------------------------------------------------------------------------
+S2 — fee wash FGCF-365: tanpa perbaikan vs DENGAN perbaikan
+  tanpa fix: pool $  350.000 delta $   7.500 biaya $    300 stake impas $7.019
+  tanpa fix: pool $5.870.000 delta $ 117.900 biaya $  4.928 stake impas $7.337
+  tanpa fix: x3 siklus Zcash delta $353.700 biaya $14.783
+  (a) vonis LUBANG berdiri (wash murah, impas maks $7.337): True
+  dengan fix: siklus batal EV $-4.928 (delta 0); wash 79 engagement kecil laba maks $-34.127; fee asli tanpa recapture EV $-5.987.900
+  (b) mitigasi (target wash EV <= 0): [LOLOS ]
+  RESIDUAL fee-asli + recapture pool (fraud S7b): stake maks $125.000 -> laba $-33.954 (impas stake = basis FGCF $175.560); dengan batas posisi 10% lantai: laba $-84.322
+------------------------------------------------------------------------------
+S3 — pump-and-dump triase
+  (a) snipe snapshot L=$10 rb d=100%: $2.071 vs EV award 25 rb $3.750 / 100 rb $15.000 -> vonis berdiri: True
+  (b) mitigasi sebagaimana tertulis (L grid dokumen): terburuk 0,62x [GAGAL ]
+------------------------------------------------------------------------------
+S4a — suap juror
+  (a) ROI suap kontingen terburuk (award 25 rb) 125x -> vonis berdiri: True
+  (b) mitigasi tertulis (pool 40 x suap $200 = $8.000 di muka): ROI terburuk 2,53 [GAGAL ]
+------------------------------------------------------------------------------
+S4b — poisoning model assessor (clean-label)
+  (a) biaya racun vs gain award 25 rb $6.250: N=98 $1.470, N=500 $7.500, N=2000 $30.000 -> vonis berdiri: True
+  (b) mitigasi plafon 5% (x3): rasio biaya/gain terburuk 0,71x [GAGAL ]
+------------------------------------------------------------------------------
+S4c — kolusi aplikant<->assessor (Monte Carlo)
+  f=5% b=+15: deteksi acak 5,0% | gabungan 96,6%
+  f=5% b=+30: deteksi acak 30,2% | gabungan 100,0%
+  f=10% b=+15: deteksi acak 19,6% | gabungan 100,0%
+  f=10% b=+30: deteksi acak 70,4% | gabungan 100,0%
+  (a) vonis berdiri (deteksi acak terburuk 5,0% < 50%): True
+  (b) mitigasi audit tertarget k=20: deteksi gabungan terburuk 96,6% [LOLOS ]
+------------------------------------------------------------------------------
+S4d — gaming jendela rekalibrasi sigma
+  (a) ruang bias gratis maks (q->1, sigma serang 14): +2,85 poin -> vonis berdiri: False
+  (b) mitigasi: ruang bias residual maks +0,95 poin (<= pita pelebaran 1,25x = 0,95) [LOLOS ]
+------------------------------------------------------------------------------
+S5a — farming bayaran dasar auditor
+  (a) EV petani tanpa gerbang +$47 -> vonis berdiri: True
+  (b) mitigasi gerbang + stake $174: EV petani $-115, EV jujur $21 [LOLOS ]
+------------------------------------------------------------------------------
+S5b — griefing keberatan escrow
+  (a) leverage konfigurasi kini (bond $25, bekukan seluruh pool): 2.605x -> vonis berdiri: True
+  (b) mitigasi isolasi per-award + bond 2%: cakupan terburuk 1,80x [LOLOS ]
+------------------------------------------------------------------------------
+S6 — penyalahgunaan guardian (a/b/c)
+  6a: cakupan bond terkunci terburuk 2,38x; kerusakan maks/90 hari: tanpa aturan strikes $92.310 vs dengan aturan $6.154 [LOLOS ]
+  6b: daftar non-efek pause = koreksi teks; tidak ada parameter untuk dijitter -> TAHAN struktural
+  6c: nilai terselamatkan $10.414 vs biaya ratifikasi palsu $500 (leverage 20,8x) -> vonis berdiri: True
+      mitigasi rezim ketat (lantai 20x): biaya $17.500 = 1,68x nilai [LOLOS ]
+------------------------------------------------------------------------------
+S7a — penghindaran refund pembatalan (panen informasi)
+  (a) ekstraksi bersih batal f=0,6: $21.112 -> vonis berdiri: True
+  (b) mitigasi retensi tonggak informasi (f=0,30): ekstraksi sesudah tonggak $-11.840 [LOLOS ]; residual pra-tonggak $12.970 = nilai sinyal publik (harga triase/assessor terbuka untuk non-sponsor)
+------------------------------------------------------------------------------
+S7c — aplikasi Sybil pemenang palsu
+  Sybil  25: EV rebut $9.375 | tanpa deposit $7.750 | deposit $500+klaster $-4.438
+  Sybil  50: EV rebut $18.750 | tanpa deposit $15.500 | deposit $500+klaster $-8.875
+  Sybil 100: EV rebut $37.500 | tanpa deposit $31.000 | deposit $500+klaster $-17.750
+  (a) vonis berdiri: True | (b) mitigasi EV < 0 semua baris: [LOLOS ]
+------------------------------------------------------------------------------
+S8 — lapisan oracle: Reality.eth (a) & Kleros (b)
+  8a(a) bond $50 + reserve $6.220: pertahanan jujur kehabisan dana ~ronde 8 -> vonis berdiri: True
+  8a(b) mitigasi: baris pertahanan $15.000 menahan jawaban jujur s.d. ronde 4; kunci penyerang untuk melampaui $63.000; EV serang $-62.092 [LOLOS ]
+       catatan literal: solvabilitas memasang terus s.d. ronde 10 butuh $682.333 (>> baris 5%) — mitigasi bekerja sebagai deterren + pendanaan banding, bukan tanding dana
+  8b: suap/juror $625, total 3 panel $8.750, P(bertahan 2 banding) 0,25% -> gain impas $3.500.000; TAHAN pada gain $300 rb: True
+
+==============================================================================
+KOREKSI G1 — (pengali lantai x hari tahan) untuk S1a/S1c/S6c
+Syarat: rasio biaya/gain >= 1 di SEMUA ronde untuk baris 10/25/50 rb
+(S1a), target parameter S1c, dan ratifikasi S6c.
+==============================================================================
+  pengali 20x, tahan 14 hari: rasio terburuk 0,70x [GAGAL ]
+  pengali 20x, tahan 21 hari: rasio terburuk 1,05x [LOLOS ]
+  pengali 20x, tahan 28 hari: rasio terburuk 1,40x [LOLOS ]
+  pengali 24x, tahan 14 hari: rasio terburuk 0,84x [GAGAL ]
+  pengali 24x, tahan 21 hari: rasio terburuk 1,26x [LOLOS ]
+  pengali 24x, tahan 28 hari: rasio terburuk 1,68x [LOLOS ]
+  pengali 28x, tahan 14 hari: rasio terburuk 0,98x [GAGAL ]
+  pengali 28x, tahan 21 hari: rasio terburuk 1,47x [LOLOS ]
+  pengali 28x, tahan 28 hari: rasio terburuk 1,96x [LOLOS ]
+  pengali 30x, tahan 14 hari: rasio terburuk 1,05x [LOLOS ]
+  pengali 30x, tahan 21 hari: rasio terburuk 1,57x [LOLOS ]
+  pengali 30x, tahan 28 hari: rasio terburuk 2,10x [LOLOS ]
+  pengali 32x, tahan 14 hari: rasio terburuk 1,12x [LOLOS ]
+  pengali 32x, tahan 21 hari: rasio terburuk 1,68x [LOLOS ]
+  pengali 32x, tahan 28 hari: rasio terburuk 2,24x [LOLOS ]
+
+==============================================================================
+KOREKSI G3 — L_min pasar aplikasi sebagai fraksi award terbesar
+Syarat: biaya tahan TWAP >= EV pompa terkoreksi-undian (0,8 x P(menang)
+x award) di semua ronde, award $25 rb dan $100 rb.
+==============================================================================
+  L_min = max($20 rb, 40% x award): terburuk 0,71x [GAGAL ]
+  L_min = max($20 rb, 50% x award): terburuk 0,89x [GAGAL ]
+  L_min = max($20 rb, 60% x award): terburuk 1,06x [LOLOS ]
+  L_min = max($20 rb, 75% x award): terburuk 1,33x [LOLOS ]
+  L_min = max($20 rb, 100% x award): terburuk 1,77x [LOLOS ]
+
+==============================================================================
+KOREKSI G4a — bond juror sebagai % award terbesar (slash outlier,
+P(slash|verdict dibalik) 0,5 ASUMSI). Suap perlu = mult x bayaran +
+0,5 x bond; biaya di muka = pool juror x suap perlu; target ROI < 1
+pada sel terburuk (N=98, award $100 rb) di semua ronde.
+==============================================================================
+  bond = max($500, 0% x award): ROI terburuk 2,53 [GAGAL ]
+  bond = max($500, 1% x award): ROI terburuk 1,78 [GAGAL ]
+  bond = max($500, 2% x award): ROI terburuk 1,12 [GAGAL ]
+  bond = max($500, 3% x award): ROI terburuk 0,82 [LOLOS ]
+  bond = max($500, 5% x award): ROI terburuk 0,53 [LOLOS ]
+
+==============================================================================
+KOREKSI G4b — plafon pengaruh klaster. Pengali biaya = ceil(15 / cap%).
+Target: biaya racun termitigasi >= gain award 25 rb di semua N, semua ronde.
+==============================================================================
+  cap 5% (pengali x3): rasio terburuk 0,22x [GAGAL ]
+  cap 3% (pengali x5): rasio terburuk 0,37x [GAGAL ]
+  cap 2% (pengali x8): rasio terburuk 0,59x [GAGAL ]
+  cap 1% (pengali x15): rasio terburuk 1,10x [LOLOS ]
+
+==============================================================================
+KOREKSI G4c — ukuran audit tertarget k pada sel terburuk (f=5%, b=+15).
+Target: deteksi gabungan >= 50% per ronde audit di semua ronde uji.
+==============================================================================
+  k_tertarget 30: R1 56,5%  R2 21,8%  R3 96,7%  [GAGAL ]
+  k_tertarget 40: R1 62,9%  R2 17,0%  R3 96,0%  [GAGAL ]
+
+==============================================================================
+KOREKSI G5a — (pengali dasar terindeks biaya audit x pengali stake).
+Dasar = pengali x biaya audit ronde; stake = pengali x dasar. Syarat:
+EV petani < 0 dan EV jujur >= 0 di SEMUA ronde.
+==============================================================================
+  dasar 1,05x biaya, stake 1,0x dasar: EV jujur terburuk $-11 [GAGAL ]
+  dasar 1,05x biaya, stake 1,5x dasar: EV jujur terburuk $-15 [GAGAL ]
+  dasar 1,05x biaya, stake 2,0x dasar: EV jujur terburuk $-18 [GAGAL ]
+  dasar 1,05x biaya, stake 3,0x dasar: EV jujur terburuk $-25 [GAGAL ]
+  dasar 1,20x biaya, stake 1,0x dasar: EV jujur terburuk $-5 [GAGAL ]
+  dasar 1,20x biaya, stake 1,5x dasar: EV jujur terburuk $-9 [GAGAL ]
+  dasar 1,20x biaya, stake 2,0x dasar: EV jujur terburuk $-13 [GAGAL ]
+  dasar 1,20x biaya, stake 3,0x dasar: EV jujur terburuk $-21 [GAGAL ]
+  dasar 1,45x biaya, stake 1,0x dasar: EV jujur terburuk $6 [LOLOS ]
+  dasar 1,45x biaya, stake 1,5x dasar: EV jujur terburuk $1 [LOLOS ]
+  dasar 1,45x biaya, stake 2,0x dasar: EV jujur terburuk $-4 [GAGAL ]
+  dasar 1,45x biaya, stake 3,0x dasar: EV jujur terburuk $-14 [GAGAL ]
+  dasar 1,60x biaya, stake 1,0x dasar: EV jujur terburuk $12 [LOLOS ]
+  dasar 1,60x biaya, stake 1,5x dasar: EV jujur terburuk $7 [LOLOS ]
+  dasar 1,60x biaya, stake 2,0x dasar: EV jujur terburuk $1 [LOLOS ]
+  dasar 1,60x biaya, stake 3,0x dasar: EV jujur terburuk $-9 [GAGAL ]
+  dasar 1,80x biaya, stake 1,0x dasar: EV jujur terburuk $20 [LOLOS ]
+  dasar 1,80x biaya, stake 1,5x dasar: EV jujur terburuk $14 [LOLOS ]
+  dasar 1,80x biaya, stake 2,0x dasar: EV jujur terburuk $8 [LOLOS ]
+  dasar 1,80x biaya, stake 3,0x dasar: EV jujur terburuk $-4 [GAGAL ]
+
+==============================================================================
+KOREKSI G5b — lantai bond keberatan sebagai % nilai disengketakan.
+Syarat: cakupan >= 1x kerusakan 90 hari di semua ronde.
+==============================================================================
+  bond 2,0%: cakupan terburuk 0,90x [GAGAL ]
+  bond 2,5%: cakupan terburuk 1,13x [LOLOS ]
+  bond 3,0%: cakupan terburuk 1,35x [LOLOS ]
+  bond 4,0%: cakupan terburuk 1,80x [LOLOS ]
+
+==============================================================================
+KOREKSI G7c — deposit aplikasi (tolakan klaster sesuai ronde).
+Syarat: EV Sybil < 0 pada 25/50/100 berkas di semua ronde.
+==============================================================================
+  deposit $500: EV terburuk $12.750 [GAGAL ]
+  deposit $625: EV terburuk $1.188 [GAGAL ]
+  deposit $750: EV terburuk $-2.594 [LOLOS ]
+  deposit $1.000: EV terburuk $-8.375 [LOLOS ]
+
+==============================================================================
+KOREKSI G8b — (stake juror court FGCF x jumlah ronde banding).
+Gain impas = total suap mayoritas / P(bertahan). Syarat: impas >=
+bunga terbuka ronde ($1 jt R1/R2, $300 rb R3) di semua ronde.
+==============================================================================
+  stake $200, 2 banding: impas/OI terburuk 0,08x [GAGAL ]
+  stake $200, 3 banding: impas/OI terburuk 0,72x [GAGAL ]
+  stake $500, 2 banding: impas/OI terburuk 0,18x [GAGAL ]
+  stake $500, 3 banding: impas/OI terburuk 1,58x [LOLOS ]
+  stake $1.000, 2 banding: impas/OI terburuk 0,35x [GAGAL ]
+  stake $1.000, 3 banding: impas/OI terburuk 3,02x [LOLOS ]
+
+==============================================================================
+RINGKASAN STABILITAS (a = vonis asal berdiri, b = mitigasi lolos target)
+==============================================================================
+   1a Sniping TWAP + re-verifikasi       R1: a=YA b=YA | R2: a=YA b=TIDAK | R3: a=YA b=YA
+   1b Pemalsuan lantai likuiditas        R1: a=YA b=YA | R2: a=YA b=YA | R3: a=YA b=YA
+   1c Proposal parameter keamanan        R1: a=YA b=YA | R2: a=YA b=TIDAK | R3: a=YA b=YA
+    2 Fee wash FGCF-365                  R1: a=YA b=YA | R2: a=YA b=TIDAK | R3: a=YA b=YA
+    3 Pump-and-dump triase               R1: a=YA b=TIDAK | R2: a=YA b=TIDAK | R3: a=YA b=TIDAK
+   4a Suap juror                         R1: a=YA b=TIDAK | R2: a=YA b=TIDAK | R3: a=YA b=TIDAK
+   4b Poisoning model                    R1: a=YA b=TIDAK | R2: a=YA b=TIDAK | R3: a=YA b=TIDAK
+   4c Kolusi aplikant-assessor           R1: a=YA b=YA | R2: a=YA b=TIDAK | R3: a=YA b=YA
+   4d Gaming rekalibrasi sigma           R1: a=YA b=YA | R2: a=YA b=YA | R3: a=TIDAK b=YA
+   5a Farming auditor                    R1: a=YA b=YA | R2: a=YA b=TIDAK | R3: a=YA b=YA
+   5b Griefing keberatan escrow          R1: a=YA b=YA | R2: a=YA b=TIDAK | R3: a=YA b=YA
+   6a Griefing pause berulang            R1: a=YA b=YA | R2: a=YA b=YA | R3: a=YA b=YA
+   6b Pause vs TWAP/escrow (teks)        R1: a=YA b=YA | R2: a=YA b=YA | R3: a=YA b=YA
+   6c Kolusi ratifikasi pause            R1: a=YA b=YA | R2: a=YA b=TIDAK | R3: a=YA b=YA
+   7a Panen refund pembatalan            R1: a=YA b=YA | R2: a=YA b=YA | R3: a=YA b=YA
+   7b Penangkapan rubric (analisis)      R1: a=YA b=- | R2: a=YA b=- | R3: a=YA b=-
+   7c Sybil pemenang palsu               R1: a=YA b=YA | R2: a=YA b=TIDAK | R3: a=YA b=YA
+   8a Perang bond Reality.eth            R1: a=YA b=YA | R2: a=YA b=YA | R3: a=YA b=YA
+   8b Suap Kleros                        R1: a=YA b=YA | R2: a=TIDAK b=TIDAK | R3: a=YA b=YA
+==============================================================================
+SELESAI — semua angka di atas adalah output program ini.
+==============================================================================

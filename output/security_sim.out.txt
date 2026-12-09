@@ -1,0 +1,336 @@
+##############################################################################
+UJI KEAMANAN MEKANISME FOREGUILD — manipulasi trade & permukaan serangan
+Kasus dasar = asumsi menguntungkan penyerang (worst-case). Semua angka
+adalah output program ini; konstanta ASUMSI berlabel di kepala berkas.
+##############################################################################
+
+==============================================================================
+S1a — SNIPING TWAP JENDELA-AKHIR + CELAH RE-VERIFIKASI EKSEKUSI
+Rezim belanja terkunci: mat 5%, TWAP 7 hari, tunda eksekusi 7 hari,
+lantai max($250 rb, 20x baris). Turnover attacker-favorable 0,15/hari.
+Pertanyaan 1: apakah menyerang hanya di ekor jendela TWAP lebih murah?
+Dalam model arus linier: biaya = turnover x L x (jumlah delta harian)/2
+-> sebaran delta tidak mengubah biaya (invarian). Model linier ini
+murah hati ke penyerang: di AMM konveks (CPMM) spike justru lebih mahal.
+==============================================================================
+  baris $25.000, lantai $500.000:
+    tahan 7 hari x 5%        : biaya $13.125
+    spike 1 hari x 35%       : biaya $13.125  (identik — invarian)
+    spike 2 hari x 17,5%     : biaya $13.125  (identik — invarian)
+
+Pertanyaan 2: tunda eksekusi 7 hari hanya menolong BILA harga harus
+bertahan/diuji ulang saat eksekusi. Blueprint tidak menuliskannya.
+Biaya serang TANPA re-verifikasi (tahan 7 hari) vs DENGAN (14 hari):
+       Baris       Lantai       7 hari   x gain      14 hari   x gain
+      10.000      250.000        6.562     0,66       13.125     1,31
+      25.000      500.000       13.125     0,53       26.250     1,05
+      50.000    1.000.000       26.250     0,53       52.500     1,05
+  -> Tanpa re-verifikasi tertulis, SEMUA baris jatuh ke 0,53-0,66x:
+     tunda eksekusi menjadi dekoratif. Dengan re-verifikasi: 1,05-1,31x.
+
+==============================================================================
+S1b — WASH / LIKUIDITAS PALSU UNTUK MEMALSUKAN LANTAI
+Lantai diukur dari kedalaman pool. Penyerang bisa menyediakan sendiri
+likuiditas lantai itu; yang benar-benar melawan serangan hanyalah
+likuiditas JUJUR. Biaya palsu = biaya peluang modal selama jendela+tunda
+(6%/thn, 14 hari). Biaya serang nyata dihitung atas likuiditas jujur saja.
+Kasus: baris $25.000, lantai nominal $500.000, mat 5%, tahan 14 hari.
+==============================================================================
+    Lik. jujur  Biaya palsu  Biaya serang      Total   x gain
+        20.000        1.105         1.050      2.155     0,09
+        50.000        1.036         2.625      3.661     0,15
+       100.000          921         5.250      6.171     0,25
+  -> Bila likuiditas jujur hanya $20-100 rb dari lantai $500 rb, seluruh
+     perlindungan rezim belanja runtuh ke 0,09-0,25x gain. Wash VOLUME
+     tidak relevan (lantai = kedalaman, bukan volume), tetapi kedalaman
+     milik penyerang sendiri tidak melawan penyerang.
+
+==============================================================================
+S1c — MANIPULASI PROPOSAL PARAMETER KEAMANAN (rezim dasar)
+Proposal yang mengubah parameter keamanan (rumus bond guardian, rumus
+slashing, pengali lantai, tunda, aturan registry/netting) TIDAK mengubah
+FGCF secara langsung -> g = 0 -> rezim dasar (1%, TWAP 5, lantai $100 rb)
+melindunginya hanya seharga biaya serang g=0.
+==============================================================================
+  biaya serang rezim dasar (turnover 0,15): $375
+  biaya serang rezim dasar (turnover 0,25): $625
+  Target parameter                                                 Gain  Biaya/gain
+  Melemahkan bond guardian 7.338 -> 1.000 (per pause)             6.338        0,06
+  Melemahkan rumus slashing -> kolusi assessor (S4c)             21.000        0,02
+  Menghapus netting FGCF -> membuka wash S2 (per posisi $50 rb)     47.000        0,01
+  Memperpendek tunda eksekusi belanja 7 -> 0 hari                25.000        0,01
+  Di bawah rezim ketat (5%, 7+7 hari, lantai max($250 rb, 20x nilai-
+  berisiko $25 rb) = $500 rb): biaya serang $26.250 — menutup semua gain di atas.
+
+==============================================================================
+S2 — GAMING METRIK FGCF-365: FEE WASH & FRONT-LOADING
+Sponsor mendaftarkan engagement, fee masuk Treasury (terhitung FGCF),
+lalu membatalkan sebelum pasar dibuat -> pct fee kembali 100% (fee-model
+S3.2). TANPA netting, inflow bruto tetap terhitung. Sponsor engagement
+nyata bahkan bisa mensikluskan pendanaannya sendiri sebelum peluncuran.
+Gain dimodelkan (ASUMSI): tebusan token kondisional YES sebanding FGCF
+terealisasi di dunia-adopsi; penyerang memegang posisi dibeli di harga
+wajar ~0,5 -> laba ~= stake x (deltaFGCF / FGCF dasar).
+==============================================================================
+  FGCF jujur tahun-1 (SUMBER fee-model): $125.400
+  Siklus wash                     deltaFGCF  Biaya/siklus   Stake impas
+  pool $     350.000 x1 siklus          7.500           181         3.031
+  pool $   5.870.000 x1 siklus        117.900         2.958         3.146
+  pool $5.870.000 x3 siklus        353.700         8.874         3.146
+  Contoh laba: stake $25.000, 1 siklus Zcash -> uplift 0,94x basis -> laba ~= $23.505 vs biaya $2.958.
+  DENGAN netting: delta bersih per siklus = 0 -> serangan mati.
+  DENGAN akuntansi penyelesaian (fee terhitung saat engagement TUTUP):
+  siklus harus benar-benar berjalan; biaya = fee penuh yang tertahan
+  ($117.900 per siklus skala-Zcash) > laba pada stake realistis mana pun
+  di pasar berlantai $100 rb-$1 jt (stake impas > $125.400 posisi).
+  Front-loading: memajukan engagement NYATA 6 bulan menelan biaya nilai-
+  waktu fee saja: $3.537 per engagement skala-Zcash untuk
+  delta yang sama — akuntansi penyelesaian menutupnya juga (fee yang
+  penyelesaiannya jatuh sesudah hari ke-365 tidak terhitung).
+
+==============================================================================
+S3 — PUMP-AND-DUMP PASAR TRIASE (grammar Opportunity Markets)
+Blueprint: 'harga pasar adalah peringkat' — TANPA definisi temporal.
+Dua varian serangan: (i) snipe snapshot — pompa harga sesaat sebelum
+potret peringkat (model CPMM: posisi = L x (sqrt(1+d)-1), rugi lepas =
+posisi x d/(1+d)); (ii) tahan sepanjang jendela (model arus, turnover
+0,25/hari ASUMSI pasar kecil, jendela triase 5 hari ASUMSI).
+Gain = P(menang | lolos penilaian) 20% (ASUMSI) x award.
+==============================================================================
+  Gain EV: award $3.600 -> $720 | award $25.000 -> $5.000 | award $100.000 -> $20.000
+          L  delta  Snipe snapshot  Tahan 5 hari
+      5.000    50%             375         1.562
+      5.000   100%           1.036         3.125
+      5.000   200%           2.440         6.250
+     10.000    50%             749         3.125
+     10.000   100%           2.071         6.250
+     10.000   200%           4.880        12.500
+     20.000    50%           1.498         6.250
+     20.000   100%           4.142        12.500
+     20.000   200%           9.761        25.000
+  -> Snipe snapshot pada L=$10 rb, d=100% hanya $2.071: lolos terhadap
+     EV award $25 rb ($5.000) dan $100 rb ($20.000). TWAP triase menaikkan
+     biaya ke kolom 'tahan', tetapi award besar tetap tembus di L kecil —
+     kedalaman minimum pasar aplikasi harus diskalakan ke pool.
+
+==============================================================================
+S4a — SUAP JUROR (subset acak grammar Deep)
+ASUMSI: bayaran juror $50/berkas; suap kontingen $250
+(5x bayaran, dibayar hanya bila hasil berbalik — kontrak suap ala Dark
+DAO); efikasi balik 0,7. P(berkas target masuk subset) = n/N aturan
+n absolut terkunci: 66/98, 142/500, 179/2.000.
+==============================================================================
+       N  P(masuk)  Panel   EV biaya  EV gain award 25 rb  EV gain award 100 rb
+      98     0,673      1        118               11.786                47.143
+      98     0,673      3        236               11.786                47.143
+     500     0,284      1         50                4.970                19.880
+     500     0,284      3         99                4.970                19.880
+   2.000     0,089      1         16                1.566                 6.265
+   2.000     0,089      3         31                1.566                 6.265
+  -> Dengan suap kontingen yang bisa diverifikasi, ROI 50-400x di semua
+     konfigurasi panel. Pertahanan yang benar-benar bekerja bersifat
+     kriptografis: verdict commit-reveal TANPA bukti cara juror memilih
+     (receipt-free) membuat suap kontingen tidak bisa ditegakkan —
+     penyerang harus membayar di muka ke SELURUH pool juror (ASUMSI 30
+     juror x $250 = $7.500 per percobaan, tanpa jaminan),
+     yang membalik EV untuk award $25 rb dan menekan award $100 rb.
+
+==============================================================================
+S4b — POISONING MODEL ASSESSOR (clean-label)
+ASUMSI: berkas racun harus tampak kuat (juror menilainya tinggi secara
+jujur — label bersih); biaya rekayasa $75/berkas; kadar racun
+15% subset latih menggeser peluang menang berkas target +30%.
+==============================================================================
+       N  Subset  Racun di subset  Submit perlu      Biaya  Gain 25 rb  Gain 100 rb
+      98      66              9,9            15      1.102       7.500       30.000
+     500     142             21,3            75      5.625       7.500       30.000
+   2.000     179             26,8           300     22.500       7.500       30.000
+  -> Engagement kecil (N=98) paling rapuh: $1.102 membeli kadar racun
+     penuh. Plafon pengaruh klaster 5% bobot latih memaksa >= 3 klaster
+     fitur berbeda (ASUMSI biaya x3) -> $3.307/$16.875/$67.500: membunuh
+     serangan pada award $25 rb, menekan award $100 rb.
+
+==============================================================================
+S4c — KOLUSI APLIKANT<->ASSESSOR DI DALAM TOLERANSI SLASHING
+Monte Carlo: portofolio assessor 600 berkas (ASUMSI), divergensi jujur
+N(0, 8); berkas kolusi bergeser +b pada fraksi f portofolio. Audit acak
+k=40, uji ganda terkunci (MAD > 8,7 ATAU |bias| > 3,8). Audit tertarget:
+20 berkas |divergensi| terbesar (peringkat teramati + noise N(0,4));
+ambang MAD tertarget dikalibrasi persentil 99,5 dari 2.000 trial jujur.
+Gain kolusi (ASUMSI): f x 600 berkas x $500 potongan uplift per berkas.
+==============================================================================
+  Ambang MAD audit tertarget (kalibrasi jujur): 20,6 poin
+  Salah-flag assessor jujur oleh audit tertarget: 0,10%
+      f    b  Deteksi acak  Deteksi gabungan  Deteksi/thn (4 ronde)   Gain/thn  Slash perlu
+     5%   15          3,0%             56,7%                  96,5%     15.000       15.546
+     5%   30         19,3%            100,0%                 100,0%     15.000       15.000
+    10%   15         10,2%             95,5%                 100,0%     30.000       30.000
+    10%   30         55,7%            100,0%                 100,0%     30.000       30.000
+  -> Kolusi fraksi-rendah (f=5%) LOLOS uji acak menurut konstruksi:
+     divergensi tercampur di bawah ambang. Audit tertarget (peringkat
+     deviasi terbesar) menaikkan deteksi tajam karena berkas kolusi
+     justru menempati ekor deviasi. Slash perlu = gain / P(tertangkap
+     setahun) — tanpa audit tertarget, slash yang dituntut tidak
+     realistis terhadap ekonomi assessor.
+
+==============================================================================
+S4d — GAMING JENDELA REKALIBRASI SIGMA
+Penyerang berperilaku bising (sigma 16, tanpa bias) selama kalibrasi
+agar estimasi sigma jujur membengkak; ambang bias berskala ~ sigma.
+q = pangsa observasi kalibrasi yang dikuasai penyerang.
+==============================================================================
+       q  Sigma estimasi  Ambang bias  Ruang bias gratis
+    0,05            8,58         4,08              0,28 poin
+    0,25           10,58         5,03              1,23 poin
+    0,50           12,65         6,01              2,21 poin
+    1,00           16,00         7,60              3,80 poin
+  -> Bila sigma diestimasi dari data assessor sendiri (q -> 1), penyerang
+     membeli +3,8 poin ruang bias — persis sebesar ambang aslinya.
+     Sumber sigma yang kebal: dispersi ANTAR-juror pada berkas yang sama
+     (assessor tidak menyentuhnya) + estimator robust (median/MAD) +
+     lantai ambang pada kalibrasi peluncuran (pelebaran > 1,25x wajib
+     lewat governance rezim ketat).
+
+==============================================================================
+S5a — FARMING BAYARAN DASAR AUDITOR ($58/audit terkunci)
+ASUMSI: biaya audit usaha-rendah $8 (komputasi agen) vs
+jujur $40; peluang lolos gerbang validasi: usaha-rendah
+37%, jujur 95%. Stake audit = 3x dasar ($174), hangus bila validasi
+gagal. Volume tahun-1: 188 audit (SUMBER feature-test).
+==============================================================================
+  Skema                                       EV petani   EV jujur
+  Tanpa gerbang (desain terkunci saat ini)           50         18
+  Gerbang validasi saja                              13         15
+  Gerbang validasi + stake $174                     -96          6
+  Sewa farming tanpa gerbang bila petani merebut 50% dari 188 audit:
+  94 x $50 = $4.700/tahun, sambil mengusir separuh cakupan audit jujur.
+  -> Dasar $58 yang tidak digerbang validasi adalah keran farming;
+     gerbang + stake membalik EV petani ke -$96 sementara EV jujur
+     tetap +$6 (belum termasuk bonus menang $100).
+
+==============================================================================
+S5b — GRIEFING KEBERATAN: MENAHAN PELEPASAN ESCROW
+Escrow lepas hanya sesudah jendela audit tutup tanpa sengketa menang /
+Reality.eth final. Keberatan menggantung membekukan pelepasan; bond
+masuk keberatan bisa sekecil $25 (ASUMSI, Gnosis). Kerusakan
+= nilai waktu dana tertahan pada 6%/thn. Ekstorsi adalah model gain-nya.
+==============================================================================
+      Yang dibekukan  Tunda 30 hari  Tunda 90 hari   Bond usulan 2%  Cakupan
+   Satu award $50 rb            247            740            1.000     1,35
+  Satu engagement $350 rb          1.726          5.178            7.000     1,35
+  SELURUH pool $5,87 jt         28.948         86.844          117.400     1,35
+  -> Dengan bond $25 dan pembekuan seluruh pool, leverage griefing
+     mencapai 3.474x terhadap kerusakan
+     90 hari. Isolasi pelepasan per-award (yang tak disengketakan lepas
+     tepat waktu) + lantai bond 2% dari nilai disengketakan membalik
+     semua baris ke cakupan >= 1,35x.
+
+==============================================================================
+S6 — PENYALAHGUNAAN GUARDIAN
+(a) Griefing pause berulang: bond terkunci vs kerusakan per pause
+(SUMBER kerusakan: feature-test S4 + ronde-2 retest).
+==============================================================================
+  Skenario                        Bond   Rusak R1  Cakupan   Rusak R2  Cakupan
+  Deep Funding berjalan          3.000        173    17,34        259    11,58
+  Deep Funding + luncur          3.000      1.673     1,79      2.509     1,20
+  Zcash berjalan                 7.338      2.895     2,53      4.342     1,69
+  Zcash + luncur                 7.338      4.395     1,67      6.592     1,11
+  -> Ekonomi murni TAHAN: setiap pause tak-teratifikasi merugikan
+     guardian 1,11-17,34x kerusakan yang ia timbulkan (terburuk 1,11x). Celahnya bukan
+     angka: blueprint tidak punya aturan strikes/cooldown — tidak ada
+     yang mencabut kunci guardian yang berulang kali membakar bond.
+
+(b) Pause membunuh pengukuran TWAP / pelepasan escrow: teks blueprint
+membatasi pause pada 'pasar baru + spending baru' — jam TWAP yang
+sedang berjalan, tunda eksekusi, dan pelepasan escrow TIDAK tercakup.
+Itu benar hanya bila implementasi menaati teks secara harfiah;
+blueprint tidak menuliskannya sebagai non-efek eksplisit.
+
+(c) Kolusi guardian + manipulator: pause yang 'diratifikasi' pasar
+tidak membakar bond. Meratifikasi secara palsu lewat rezim DASAR hanya
+berharga $375-$625 (biaya serang g=0 rezim dasar), sementara
+nilai yang diselamatkan = bond + kerusakan yang bisa ditimbulkan gratis:
+  Deep Funding + luncur (R2): nilai $5.509 vs biaya ratifikasi palsu $375-$625 -> leverage 8,8-14,7x
+  Zcash + luncur (R2): nilai $13.930 vs biaya ratifikasi palsu $375-$625 -> leverage 22,3-37,1x
+  Ratifikasi di bawah rezim KETAT (lantai max($250 rb, 20x nilai
+  berisiko $13.930) = $278.590): biaya $14.626 = 1,05x nilai -> kolusi mati.
+
+==============================================================================
+S7a — PENYALAHGUNAAN REFUND PEMBATALAN (menghindar sesudah kerja selesai)
+Harga triase + harga assessor bersifat PUBLIK selama penilaian: sponsor
+memperoleh produk informasinya (peringkat) sebelum penilaian selesai,
+lalu membatalkan dan membayar hanya fraksi pro-rata (fee-model S3.2).
+ASUMSI kelengkapan sinyal peringkat: f=0,4 -> 65%; 0,6 -> 85%; 0,8 -> 95%
+(pasar mengonvergen lebih awal daripada pekerjaan administratif).
+==============================================================================
+   Batal pada f  Sinyal didapat   Bayar kini      Hemat
+            0,4             65%       47.460     70.440
+            0,6             85%       70.940     46.960
+            0,8             95%       94.420     23.480
+  Pada f=0,6 sponsor memanen 85% produk dengan 60% harga (hemat $46.960
+  pada skala Zcash), lalu mendistribusikan sendiri di luar platform.
+  Aturan usulan: retensi dikunci ke INFORMASI yang terkirim, bukan
+  pekerjaan yang selesai — sesudah verdict subset juror terbit (model
+  hidup, ASUMSI ~ f=0,35 linimasa), retensi pct fee = 100%; pool tetap
+  kembali. Penghindaran sesudah tonggak itu menghemat $0.
+  Cek Treasury: biaya langsung tertanggung pada tonggak = juror maks
+  $20.000 + pasar/rubric $450 = $20.450 << fee tertahan $117.400.
+
+==============================================================================
+S7c — APLIKASI SYBIL PEMENANG PALSU
+ASUMSI: ronde N=98 berkas asli, 10 award, award rata-rata $25.000;
+berkas Sybil hasil generasi agen berharga $50, masing-masing berpeluang
+2% layak-award (vs 10,2% berkas asli); 80% Sybil tertolak di gerbang
+kelayakan (deposit hangus), klaster near-duplicate menaikkan tolakan
+ke 95%. Deposit dikembalikan penuh untuk aplikant jujur.
+==============================================================================
+   Sybil   EV rebut   Deposit 0  Deposit $250  Deposit $500  $500+klaster
+      25     12.500      11.250         6.250         1.250          -625
+      50     25.000      22.500        12.500         2.500        -1.250
+     100     50.000      45.000        25.000         5.000        -2.500
+  (kolom = EV bersih penyerang sesudah biaya rekayasa + deposit hangus)
+  -> Tanpa deposit, Sybil adalah mesin cetak EV. Deposit $500 saja
+     belum cukup (EV tetap positif tipis); deposit $500 + tolakan
+     klaster/dust 95% membaliknya negatif. Deposit yang sama juga
+     menaikkan biaya modal poisoning S4b (tetapi tidak menghukumnya —
+     berkas racun lolos kelayakan, depositnya kembali).
+
+==============================================================================
+S8 — LAPISAN ORACLE: REALITY.ETH & KLEROS
+(a) Perang eskalasi bond Reality.eth: setiap jawaban baru menggandakan
+bond. Yang bertahan terakhir saat jendela tutup memenangkan jawaban;
+kekalahan total di Kleros menyerahkan bond ke pihak yang benar.
+==============================================================================
+  Bond awal $50:
+    ronde  4: bond jawaban $      800 | total terkunci penyerang $    1.550
+    ronde  6: bond jawaban $    3.200 | total terkunci penyerang $    6.350
+    ronde  7: bond jawaban $    6.400 | total terkunci penyerang $   12.750
+    ronde 10: bond jawaban $   51.200 | total terkunci penyerang $  102.350
+  Bond awal $1.000:
+    ronde  4: bond jawaban $   16.000 | total terkunci penyerang $   31.000
+    ronde  6: bond jawaban $   64.000 | total terkunci penyerang $  127.000
+    ronde  7: bond jawaban $  128.000 | total terkunci penyerang $  255.000
+    ronde 10: bond jawaban $1.024.000 | total terkunci penyerang $2.047.000
+  Reserve sengketa tahun-1 (SUMBER fee-model): $6.220 — pertahanan
+  jujur kehabisan dana di sekitar ronde 6-7 pada bond awal $50.
+  Gain membalik resolusi FGCF = seluruh bunga terbuka pasar futarchy
+  yang mengacu FGCF-365 tahun itu (ASUMSI $300 rb-$1 jt lintas pasar).
+
+(b) Suap Kleros (mekanisme): panel 3 -> 7 -> 15 juror per banding
+(ASUMSI pola Kleros: juror berlipat +1). Suap per juror harus menutup
+eksposur kehilangan stake $200 + reward $50, premium risiko 2x -> $500.
+    panel  3: mayoritas 2 x $500 = $1.000
+    panel  7: mayoritas 4 x $500 = $2.000
+    panel 15: mayoritas 8 x $500 = $4.000
+  Total suap bertahan 3 ronde: $7.000. Tetapi FGCF adalah angka
+  OBJEKTIF yang bisa direproduksi siapa pun dari data on-chain (query
+  publik dirujuk blueprint): juror yang memilih melawan angka yang bisa
+  dicek akan tampak tidak koheren di banding. ASUMSI P(banding
+  mengoreksi) 90%/ronde -> P(suap bertahan 2 banding) ~= 1% -> EV suap
+  negatif untuk gain < $700.000. Vonis lapis ini TAHAN —
+  bersyarat pendanaan banding di (a) benar-benar ada.
+
+==============================================================================
+SELESAI — semua angka di atas adalah output program ini;
+konstanta ASUMSI berlabel di kepala berkas security_sim.py.
+==============================================================================
