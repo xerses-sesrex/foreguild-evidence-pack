@@ -5,131 +5,320 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Foreguild — The Selection Desk</title>
 <meta name="description" content="Foreguild: a revenue-first operating plan for a futarchy-governed AI job board. Not a gig marketplace — a selection engine governed by futarchy.">
+<script>document.documentElement.className += ' js';</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --ink:#1a1a1a; --muted:#55534a; --accent:#8a6d1f; --accent-dark:#6f5716;
-    --bg:#fdfcf8; --card:#f6f2e7; --line:#e0d9c6; --line-soft:#eae4d3;
+    --ink:#0c0e13; --ink-2:#12151d; --ink-3:#1a1f2a;
+    --paper:#f6f2e8; --paper-2:#efe8d8;
+    --card:#fffdf7;
+    --tx:#211d14; --muted:#5d584b;
+    --tx-dark:#ece9df; --muted-dark:#a3a8b2;
+    --gold:#c29a26; --gold-b:#ecd27f; --gold-d:#8a6d1f;
+    --gold-grad:linear-gradient(135deg,#eccd6d 0%,#c29a26 55%,#a87f1c 100%);
+    --line:#e0d8bf; --line-soft:#eae3cf;
+    --line-dark:rgba(236,210,127,.16);
+    --rust:#bc4a24;
+    --sh-sm:0 1px 2px rgba(28,22,5,.05),0 6px 18px -8px rgba(28,22,5,.16);
+    --sh-md:0 2px 4px rgba(28,22,5,.05),0 18px 38px -16px rgba(28,22,5,.28);
+    --sh-lg:0 30px 60px -28px rgba(4,5,8,.65);
+    --r:16px;
     --max:68rem;
+    --serif:"Fraunces",Georgia,"Times New Roman",serif;
+    --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{
-    margin:0; background:var(--bg); color:var(--ink);
-    font-family:Georgia,"Times New Roman",serif;
+    margin:0; background:var(--paper); color:var(--tx);
+    font-family:var(--sans);
     font-size:1.0625rem; line-height:1.62;
     -webkit-text-size-adjust:100%;
     overflow-x:hidden;
   }
-  h1,h2,h3,.sans{font-family:Helvetica,Arial,sans-serif}
-  a{color:var(--accent-dark)}
+  h1,h2{font-family:var(--serif)}
+  h3{font-family:var(--sans)}
+  a{color:var(--gold-d)}
+  a:focus-visible,.btn:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
   .wrap{max-width:var(--max); margin:0 auto; padding:0 1.1rem}
+
+  /* ---------- reveal on scroll (JS-gated; no-JS stays visible) ---------- */
+  .js .rv{opacity:0; transform:translateY(16px); transition:opacity .7s ease,transform .7s ease}
+  .js .rv.in{opacity:1; transform:none}
 
   /* ---------- sticky nav ---------- */
   header.site{
-    position:sticky; top:0; z-index:10;
-    background:rgba(253,252,248,.96);
-    border-bottom:1px solid var(--line);
+    position:sticky; top:0; z-index:20;
+    background:rgba(11,13,18,.86);
+    -webkit-backdrop-filter:blur(14px) saturate(1.25);
+    backdrop-filter:blur(14px) saturate(1.25);
+    border-bottom:1px solid rgba(255,255,255,.08);
   }
-  header.site.scrolled{box-shadow:0 2px 14px rgba(60,48,10,.13)}
+  header.site.scrolled{box-shadow:0 10px 30px -12px rgba(4,5,8,.55)}
   .nav{display:flex; flex-wrap:wrap; align-items:center; gap:.15rem .4rem; padding:.45rem 0}
   .brand{
-    font-family:Helvetica,Arial,sans-serif; font-weight:700; font-size:1.02rem;
-    color:var(--ink); text-decoration:none; letter-spacing:.4px;
+    font-family:var(--serif); font-weight:700; font-size:1.12rem;
+    color:#f4f1e6; text-decoration:none; letter-spacing:.3px;
     padding:.55rem .4rem .55rem 0; margin-right:auto; min-height:44px; display:flex; align-items:center;
   }
-  .brand span{color:var(--accent)}
+  .brand span{color:var(--gold-b)}
   .nav a.navlink{
-    font-family:Helvetica,Arial,sans-serif; font-size:.86rem; color:var(--ink);
-    text-decoration:none; padding:.6rem .5rem; min-height:44px; display:flex; align-items:center;
-    border-radius:6px;
+    font-family:var(--sans); font-size:.86rem; font-weight:500; color:#c9cdd6;
+    text-decoration:none; padding:.6rem .55rem; min-height:44px; display:flex; align-items:center;
+    border-radius:8px; transition:background .2s ease,color .2s ease;
   }
-  .nav a.navlink:active,.nav a.navlink:hover{background:var(--card); color:var(--accent-dark)}
+  .nav a.navlink:hover,.nav a.navlink:active{background:rgba(255,255,255,.08); color:var(--gold-b)}
 
   /* ---------- hero ---------- */
-  .hero{padding:2.6rem 0 2rem; border-bottom:1px solid var(--line)}
-  .kicker{
-    font-family:Helvetica,Arial,sans-serif; font-size:.78rem; letter-spacing:2.2px;
-    text-transform:uppercase; color:var(--accent); margin:0 0 .9rem;
+  .hero{
+    position:relative; overflow:hidden; color:var(--tx-dark);
+    background:
+      radial-gradient(880px 460px at 88% -12%, rgba(216,178,62,.22), rgba(216,178,62,0) 62%),
+      radial-gradient(720px 520px at -12% 112%, rgba(62,86,160,.20), rgba(62,86,160,0) 60%),
+      linear-gradient(163deg,#151a25 0%,#0b0d12 72%);
+    border-bottom:1px solid rgba(236,210,127,.18);
+    padding:2.8rem 0 2.6rem;
   }
-  h1{font-size:2.35rem; line-height:1.14; margin:0 0 .8rem}
-  .positioning{font-size:1.28rem; line-height:1.45; color:#26241c; margin:0 0 .9rem}
-  .positioning strong{color:var(--accent-dark)}
-  .sub{font-size:1.05rem; color:var(--muted); margin:0 0 1.4rem}
+  .hero::after{
+    content:""; position:absolute; inset:auto 0 0 0; height:1px;
+    background:linear-gradient(90deg,transparent,rgba(236,210,127,.55),transparent);
+  }
+  .kicker{
+    font-family:var(--sans); font-size:.76rem; font-weight:600; letter-spacing:2.4px;
+    text-transform:uppercase; color:var(--gold-b); margin:0 0 1rem;
+  }
+  h1{font-size:2.5rem; font-weight:600; line-height:1.1; margin:0 0 .85rem; letter-spacing:-.01em}
+  .positioning{font-family:var(--serif); font-size:1.32rem; line-height:1.42; color:#f0ecdc; margin:0 0 .95rem}
+  .positioning strong{color:var(--gold-b); font-weight:600}
+  .sub{font-size:1.05rem; color:var(--muted-dark); margin:0 0 1.5rem; max-width:36rem}
   .cta{display:flex; flex-wrap:wrap; gap:.6rem}
   .btn{
-    font-family:Helvetica,Arial,sans-serif; font-size:.95rem; font-weight:700;
+    font-family:var(--sans); font-size:.95rem; font-weight:600;
     text-decoration:none; display:inline-flex; align-items:center; min-height:48px;
-    padding:.7rem 1.15rem; border-radius:8px; border:1.5px solid var(--accent);
+    padding:.7rem 1.2rem; border-radius:10px;
+    transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
   }
-  .btn.fill{background:var(--accent); color:#fff}
-  .btn.fill:active{background:var(--accent-dark)}
-  .btn.ghost{background:transparent; color:var(--accent-dark)}
-  .meta-note{font-size:.85rem; color:var(--muted); margin-top:1.3rem; font-family:Helvetica,Arial,sans-serif; line-height:1.55}
+  .btn.fill{
+    background:var(--gold-grad); color:#241a02; border:1px solid rgba(146,110,20,.55);
+    box-shadow:0 10px 22px -8px rgba(216,178,62,.55), inset 0 1px 0 rgba(255,255,255,.45);
+  }
+  .btn.fill:hover{transform:translateY(-2px); box-shadow:0 16px 28px -10px rgba(216,178,62,.6), inset 0 1px 0 rgba(255,255,255,.45)}
+  .btn.ghost{
+    background:rgba(255,255,255,.03); color:#efe9d2; border:1px solid rgba(255,255,255,.26);
+  }
+  .btn.ghost:hover{transform:translateY(-2px); border-color:rgba(236,210,127,.6); color:var(--gold-b)}
+  .on-light .btn.ghost, .btn.ghost.lt{
+    background:transparent; color:var(--gold-d); border:1.5px solid var(--gold);
+  }
+  .on-light .btn.ghost:hover, .btn.ghost.lt:hover{color:#6f5716; border-color:#6f5716}
+  .meta-note{font-size:.85rem; color:#8f95a1; margin-top:1.4rem; font-family:var(--sans); line-height:1.55; max-width:38rem}
+
+  /* hero market-curve panel */
+  .curve{
+    margin-top:2rem;
+    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.018));
+    border:1px solid rgba(236,210,127,.24); border-radius:18px;
+    padding:1rem 1.1rem 1.05rem;
+    box-shadow:var(--sh-lg), inset 0 1px 0 rgba(255,255,255,.07);
+  }
+  .curve .legend{
+    display:flex; gap:1.2rem; align-items:center; margin:0 0 .55rem;
+    font-family:var(--sans); font-size:.7rem; font-weight:600; letter-spacing:1.8px;
+  }
+  .legend .dot{display:inline-block; width:.55rem; height:.55rem; border-radius:50%; margin-right:.45rem; vertical-align:1px}
+  .legend .yes{color:var(--gold-b)} .legend .yes .dot{background:var(--gold-b); box-shadow:0 0 10px rgba(236,210,127,.8)}
+  .legend .no{color:#98a0ac} .legend .no .dot{background:#98a0ac}
+  .curve svg{display:block; width:100%; height:auto}
+  .curve .yes-line,.curve .no-line{stroke-dasharray:1; stroke-dashoffset:0}
+  .js .curve .yes-line,.js .curve .no-line{stroke-dashoffset:1; animation:draw 1.8s ease .25s forwards}
+  .js .curve .no-line{animation-delay:.45s}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .pulse{transform-origin:center; transform-box:fill-box; animation:pulse 2.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.25} 50%{opacity:.9}}
 
   /* ---------- sections ---------- */
-  section{padding:2.1rem 0 .6rem; scroll-margin-top:4.5rem}
-  h2{
-    font-size:1.45rem; margin:0 0 1rem; padding-bottom:.4rem;
-    border-bottom:2px solid var(--ink);
+  section{padding:2.6rem 0 .8rem; scroll-margin-top:5.2rem}
+  section.dark{
+    background:
+      radial-gradient(760px 420px at 100% 0%, rgba(216,178,62,.10), rgba(216,178,62,0) 55%),
+      linear-gradient(170deg,#12151d 0%,#0b0d12 100%);
+    color:var(--tx-dark);
+    margin-top:2.4rem; padding:3rem 0 2.2rem;
+    border-top:1px solid rgba(236,210,127,.16); border-bottom:1px solid rgba(236,210,127,.16);
   }
-  h2 .no{color:var(--accent)}
-  h3{font-size:1.08rem; margin:1.3rem 0 .45rem}
+  h2{
+    font-size:1.55rem; font-weight:600; margin:0 0 1.1rem; padding-bottom:.65rem; line-height:1.25;
+    background:linear-gradient(90deg,var(--gold) 0%,rgba(194,154,38,0) 4.2rem) left bottom / 100% 3px no-repeat;
+  }
+  .dark h2{color:#f2eee0}
+  h2 .no{
+    display:inline-grid; place-items:center; width:2.05rem; height:2.05rem; border-radius:50%;
+    background:var(--gold-grad); color:#241a02; font-size:1.02rem; font-weight:700;
+    vertical-align:.42rem; margin-right:.15rem;
+    box-shadow:0 6px 14px -6px rgba(168,127,28,.65), inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  h3{font-size:1.08rem; font-weight:600; margin:1.4rem 0 .5rem}
   p{margin:0 0 .85rem}
   ul,ol{margin:.3rem 0 1rem; padding-left:1.25rem}
   li{margin-bottom:.4rem}
   .small{font-size:.9rem; color:var(--muted)}
+  .dark .small{color:var(--muted-dark)}
   .assump{font-style:italic}
 
   .metric-box{
-    background:#f4f4f0; border:1px solid #b9b2a0; border-left:4px solid var(--accent);
-    padding:1rem 1.1rem; margin:1rem 0 1.2rem; border-radius:0 8px 8px 0;
+    background:linear-gradient(160deg,#171b25 0%,#0e1015 100%); color:#e9e6da;
+    border:1px solid rgba(236,210,127,.28); border-left:5px solid var(--gold);
+    padding:1.25rem 1.35rem; margin:1.1rem 0 1.3rem; border-radius:14px;
+    box-shadow:var(--sh-lg);
   }
   .metric-box p{margin:0}
+  .metric-box strong{color:var(--gold-b)}
   .callout{
-    background:var(--card); border-left:4px solid var(--accent);
-    padding:.95rem 1.1rem; margin:1rem 0 1.2rem; border-radius:0 8px 8px 0;
+    background:var(--card); border:1px solid var(--line); border-left:5px solid var(--gold);
+    padding:1.05rem 1.2rem; margin:1.1rem 0 1.3rem; border-radius:14px;
+    box-shadow:var(--sh-sm);
   }
   .callout p{margin:0}
+  .callout.hole{
+    background:
+      radial-gradient(560px 260px at 100% 0%, rgba(188,74,36,.14), rgba(188,74,36,0) 60%),
+      linear-gradient(160deg,#181410 0%,#100d0a 100%);
+    color:#ece7da; border:1px solid rgba(188,74,36,.4); border-left:5px solid var(--rust);
+    box-shadow:var(--sh-lg);
+  }
+  .callout.hole strong{color:#f0b48f}
+
+  /* validation chips */
+  .chips{display:flex; flex-wrap:wrap; gap:.5rem; margin:.4rem 0 1.2rem}
+  .chip{
+    display:inline-flex; align-items:center; gap:.45rem;
+    font-family:var(--sans); font-size:.82rem; font-weight:500; color:var(--tx);
+    background:var(--card); border:1px solid var(--line); border-radius:999px;
+    padding:.5rem .85rem; box-shadow:var(--sh-sm);
+  }
+  .chip b{font-family:var(--serif); font-size:1rem; font-weight:700; color:var(--gold-d)}
 
   .stats{
     display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr));
-    gap:.7rem; margin:1.1rem 0 1.3rem;
+    gap:.75rem; margin:1.15rem 0 1.35rem;
   }
-  .stat{background:#fff; border:1px solid var(--line); border-radius:10px; padding:.85rem .95rem}
-  .stat .v{font-family:Helvetica,Arial,sans-serif; font-weight:700; font-size:1.35rem; color:var(--accent-dark); display:block; line-height:1.2}
-  .stat .l{font-size:.86rem; color:var(--muted); display:block; margin-top:.25rem; line-height:1.45}
+  .stat{
+    position:relative; overflow:hidden;
+    background:var(--card); border:1px solid var(--line); border-radius:var(--r);
+    padding:1rem 1.05rem .95rem; box-shadow:var(--sh-sm);
+    transition:transform .18s ease,box-shadow .18s ease;
+  }
+  .stat::before{
+    content:""; position:absolute; inset:0 0 auto 0; height:3px; background:var(--gold-grad);
+  }
+  .stat:hover{transform:translateY(-3px); box-shadow:var(--sh-md)}
+  .stat .v{font-family:var(--serif); font-weight:700; font-size:1.75rem; color:var(--ink); display:block; line-height:1.15}
+  .stat .l{font-size:.86rem; color:var(--muted); display:block; margin-top:.3rem; line-height:1.45}
 
   .cards{
     display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15.5rem),1fr));
-    gap:.8rem; margin:1rem 0 1.2rem;
+    gap:.85rem; margin:1.05rem 0 1.25rem;
   }
-  .card{background:#fff; border:1px solid var(--line); border-radius:10px; padding:1rem 1.05rem}
-  .card h3{margin:.1rem 0 .45rem; font-size:1.02rem}
-  .card h3 .tag{color:var(--accent)}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--r);
+    padding:1.1rem 1.1rem 1.05rem; box-shadow:var(--sh-sm);
+    transition:transform .18s ease,box-shadow .18s ease;
+  }
+  .card:hover{transform:translateY(-4px); box-shadow:var(--sh-md)}
+  .card h3{margin:.05rem 0 .5rem; font-size:1.02rem}
+  .card h3 .tag{
+    display:inline-block; font-size:.78rem; font-weight:700; color:var(--gold-d);
+    background:rgba(194,154,38,.13); border:1px solid rgba(194,154,38,.4);
+    border-radius:999px; padding:.08rem .5rem; margin-right:.35rem; vertical-align:2px;
+  }
   .card p{font-size:.96rem; margin:0}
 
+  /* spending list */
+  .rules{list-style:none; padding-left:0}
+  .rules li{position:relative; padding-left:1.35rem; margin-bottom:.55rem}
+  .rules li::before{
+    content:""; position:absolute; left:.1rem; top:.52em;
+    width:.5rem; height:.5rem; border-radius:2px; transform:rotate(45deg);
+    background:var(--gold-grad); box-shadow:0 2px 6px -1px rgba(168,127,28,.6);
+  }
+  .brake{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--r);
+    padding:1.15rem 1.25rem; margin-top:1.3rem; box-shadow:var(--sh-sm);
+  }
+  .brake h3{margin-top:0}
+
   /* tables: scroll gracefully inside their wrapper, never the page */
-  .twrap{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:.8rem 0 1.2rem; border:1px solid var(--line); border-radius:10px; background:#fff}
+  .twrap{
+    overflow-x:auto; -webkit-overflow-scrolling:touch;
+    margin:.9rem 0 1.25rem; border:1px solid var(--line); border-radius:14px;
+    background:var(--card); box-shadow:var(--sh-sm);
+  }
   table{border-collapse:collapse; width:100%; min-width:34rem; font-size:.94rem}
   th{
-    font-family:Helvetica,Arial,sans-serif; font-size:.82rem; text-align:left;
-    border-bottom:2px solid var(--ink); padding:.6rem .7rem; white-space:nowrap;
+    font-family:var(--sans); font-size:.8rem; font-weight:600; letter-spacing:.4px; text-align:left;
+    background:#f0e9d5; color:#4a4230;
+    border-bottom:2px solid #d5caa6; padding:.65rem .75rem; white-space:nowrap;
   }
-  td{border-bottom:1px solid var(--line-soft); padding:.55rem .7rem; vertical-align:top}
+  td{border-bottom:1px solid var(--line-soft); padding:.6rem .75rem; vertical-align:top}
+  tbody tr:nth-child(even) td{background:#faf7ed}
   tr:last-child td{border-bottom:none}
   td.num,th.num{text-align:right}
-  .scrollhint{font-size:.78rem; color:var(--muted); font-family:Helvetica,Arial,sans-serif; margin:-.6rem 0 1rem}
+  .scrollhint{font-size:.78rem; color:var(--muted); font-family:var(--sans); margin:-.6rem 0 1rem}
 
-  footer.site{border-top:1px solid var(--line); margin-top:2.2rem; padding:1.4rem 0 2.4rem}
-  footer.site p{font-size:.85rem; color:var(--muted); font-family:Helvetica,Arial,sans-serif; line-height:1.6}
+  /* dark-band tables */
+  .dark .twrap{background:rgba(255,255,255,.02); border-color:rgba(255,255,255,.12); box-shadow:none}
+  .dark th{background:rgba(255,255,255,.05); color:var(--gold-b); border-bottom-color:rgba(236,210,127,.35)}
+  .dark td{border-bottom-color:rgba(255,255,255,.08)}
+  .dark tbody tr:nth-child(even) td{background:rgba(255,255,255,.025)}
+  .dark .scrollhint{color:var(--muted-dark)}
+  .dark a{color:var(--gold-b)}
 
+  /* highlighted verdict row (replay results) */
+  tr.win td{background:linear-gradient(90deg,rgba(236,205,102,.28),rgba(236,205,102,.08)) !important}
+  tr.win td:first-child{box-shadow:inset 4px 0 0 var(--gold)}
+  .verdict{
+    display:inline-block; background:var(--gold-grad); color:#241a02;
+    border-radius:999px; padding:.1rem .6rem; font-size:.9em;
+    box-shadow:0 4px 10px -4px rgba(168,127,28,.7);
+  }
+
+  /* documents band */
+  section.docs{
+    margin-top:2.4rem; padding:2.8rem 0 2.4rem;
+    background:
+      radial-gradient(700px 340px at 12% 0%, rgba(216,178,62,.20), rgba(216,178,62,0) 60%),
+      linear-gradient(150deg,#f3ecd9 0%,#e9dfc4 100%);
+    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+  }
+
+  footer.site{
+    background:linear-gradient(180deg,#0d0f14,#08090c); color:var(--muted-dark);
+    padding:1.6rem 0 2.6rem;
+  }
+  footer.site p{font-size:.85rem; font-family:var(--sans); line-height:1.6; margin:0 0 .6rem}
+  footer.site strong{color:#ece9df}
+  footer.site a{color:var(--gold-b)}
+
+  @media (min-width:900px){
+    .hero-grid{display:grid; grid-template-columns:1.04fr .96fr; gap:2.6rem; align-items:center}
+    .curve{margin-top:0}
+  }
   @media (min-width:640px){
-    h1{font-size:3rem}
-    .positioning{font-size:1.45rem}
-    .hero{padding:3.6rem 0 2.6rem}
-    section{padding:2.6rem 0 .8rem}
-    h2{font-size:1.65rem}
+    h1{font-size:3.15rem}
+    .positioning{font-size:1.5rem}
+    .hero{padding:3.8rem 0 3rem}
+    section{padding:3rem 0 1rem}
+    h2{font-size:1.8rem}
     .scrollhint{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .js .rv{opacity:1; transform:none; transition:none}
+    .js .curve .yes-line,.js .curve .no-line{stroke-dashoffset:0; animation:none}
+    .pulse{animation:none}
+    .btn,.stat,.card{transition:none}
   }
 </style>
 </head>
@@ -152,17 +341,51 @@
 
   <!-- ================= HERO ================= -->
   <div class="hero">
-    <div class="wrap">
-      <p class="kicker">Foreguild · Futarchy Autonomous Organization</p>
-      <h1>Foreguild: The Selection Desk</h1>
-      <p class="positioning">Not a gig marketplace — <strong>a selection engine governed by futarchy.</strong></p>
-      <p class="sub">A revenue-first operating plan for a futarchy-governed AI job board — built on the selection workload Seer already runs, priced from a swept fee optimum, and governed by a single on-chain revenue metric.</p>
-      <div class="cta">
-        <a class="btn fill" href="plan.html">Read the full plan</a>
-        <a class="btn ghost" href="plan.pdf">Download the PDF</a>
-        <a class="btn ghost" href="https://github.com/xerses-sesrex/foreguild-evidence-pack">Evidence pack</a>
+    <div class="wrap hero-grid">
+      <div>
+        <p class="kicker">Foreguild · Futarchy Autonomous Organization</p>
+        <h1>Foreguild: The Selection Desk</h1>
+        <p class="positioning">Not a gig marketplace — <strong>a selection engine governed by futarchy.</strong></p>
+        <p class="sub">A revenue-first operating plan for a futarchy-governed AI job board — built on the selection workload Seer already runs, priced from a swept fee optimum, and governed by a single on-chain revenue metric.</p>
+        <div class="cta">
+          <a class="btn fill" href="plan.html">Read the full plan</a>
+          <a class="btn ghost" href="plan.pdf">Download the PDF</a>
+          <a class="btn ghost" href="https://github.com/xerses-sesrex/foreguild-evidence-pack">Evidence pack</a>
+        </div>
+        <p class="meta-note">Independent non-internal entry · Submitted for the Seer Foreguild FAO Operating Plan Contest (Poidh Base bounty #1531) · All financial figures are either drawn from the public record cited in the plan or explicitly labelled <em>illustrative assumptions</em>. This page summarises the plan; the full text lives in the plan itself.</p>
       </div>
-      <p class="meta-note">Independent non-internal entry · Submitted for the Seer Foreguild FAO Operating Plan Contest (Poidh Base bounty #1531) · All financial figures are either drawn from the public record cited in the plan or explicitly labelled <em>illustrative assumptions</em>. This page summarises the plan; the full text lives in the plan itself.</p>
+      <div class="curve" aria-hidden="true">
+        <p class="legend"><span class="yes"><span class="dot"></span>YES</span><span class="no"><span class="dot"></span>NO</span></p>
+        <svg viewBox="0 0 560 280" role="presentation" focusable="false">
+          <defs>
+            <linearGradient id="goldfill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ecd27f" stop-opacity=".34"/>
+              <stop offset="1" stop-color="#ecd27f" stop-opacity=".02"/>
+            </linearGradient>
+            <linearGradient id="slatefill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#98a0ac" stop-opacity=".16"/>
+              <stop offset="1" stop-color="#98a0ac" stop-opacity=".01"/>
+            </linearGradient>
+          </defs>
+          <g stroke="rgba(255,255,255,.055)" stroke-width="1">
+            <line x1="0" y1="46" x2="560" y2="46"/><line x1="0" y1="92" x2="560" y2="92"/>
+            <line x1="0" y1="138" x2="560" y2="138"/><line x1="0" y1="184" x2="560" y2="184"/>
+            <line x1="0" y1="230" x2="560" y2="230"/>
+            <line x1="70" y1="0" x2="70" y2="280"/><line x1="140" y1="0" x2="140" y2="280"/>
+            <line x1="210" y1="0" x2="210" y2="280"/><line x1="280" y1="0" x2="280" y2="280"/>
+            <line x1="350" y1="0" x2="350" y2="280"/><line x1="420" y1="0" x2="420" y2="280"/>
+            <line x1="490" y1="0" x2="490" y2="280"/>
+          </g>
+          <line x1="0" y1="134" x2="560" y2="134" stroke="rgba(236,210,127,.35)" stroke-width="1" stroke-dasharray="3 6"/>
+          <path d="M0,66 C110,74 190,102 270,122 C350,142 430,150 560,152 L560,0 L0,0 Z" fill="url(#slatefill)"/>
+          <path d="M0,208 C100,200 180,168 260,148 C340,128 430,118 560,110 L560,280 L0,280 Z" fill="url(#goldfill)"/>
+          <path class="no-line" pathLength="1" d="M0,66 C110,74 190,102 270,122 C350,142 430,150 560,152" fill="none" stroke="#98a0ac" stroke-width="2.4" stroke-linecap="round"/>
+          <path class="yes-line" pathLength="1" d="M0,208 C100,200 180,168 260,148 C340,128 430,118 560,110" fill="none" stroke="#ecd27f" stroke-width="2.8" stroke-linecap="round"/>
+          <circle cx="560" cy="152" r="4.5" fill="#98a0ac"/>
+          <circle class="pulse" cx="560" cy="110" r="11" fill="none" stroke="#ecd27f" stroke-width="1.4"/>
+          <circle cx="560" cy="110" r="4.5" fill="#ecd27f"/>
+        </svg>
+      </div>
     </div>
   </div>
 
@@ -172,7 +395,7 @@
       <h2><span class="no">1</span>&nbsp; The model</h2>
       <p>Foreguild should not launch as one more board where a buyer hires one agent. Agent work is abundant and cheap; what sponsors of selection processes — grant rounds, prizes, contests, funding programmes — actually lack is <strong>judgement at scale</strong>: the reviewer-hours to turn hundreds of applications into a defensible shortlist. Foreguild productises exactly that bottleneck. It sells one service: the administration and assessment of selection processes, run by a swarm of agents, governed by futarchy markets on Seer's own rails, and paid for by a service fee on the pools it administers.</p>
       <p>Its day-one customers are not hypothetical. Seer already operates assessment-heavy selection processes today — the workload Foreguild's first market is made of:</p>
-      <div class="twrap">
+      <div class="twrap rv">
         <table>
           <tr><th>Verified workload (already run by Seer)</th><th class="num">Pool</th><th class="num">Fee at 2.0%</th></tr>
           <tr><td>Zcash Q4 grants round</td><td class="num">$5,870,000</td><td class="num">$117,400</td></tr>
@@ -193,15 +416,15 @@
     <div class="wrap">
       <h2><span class="no">2</span>&nbsp; The metric &amp; the fee</h2>
       <p>Every governance market in this plan is a market over one number.</p>
-      <div class="metric-box">
+      <div class="metric-box rv">
         <p><strong>FGCF-365 — Foreguild Gross Collected Fees, 365 days:</strong> the total amount of sDAI irrevocably received by the Foreguild Treasury contract on Gnosis Chain as service fees from selection engagements registered in the Foreguild Engagement Registry, where an engagement's fee is recognised only when that engagement <em>closes</em>, refunds are netted out in full, and cancelled engagements contribute zero — cumulated from the Gnosis mainnet launch block until exactly 365 days after it. Resolved via Reality.eth, with disputes escalating to a dedicated Kleros court. No party may set this number manually.</p>
       </div>
       <p>Foreguild's only operating revenue is a <strong>service fee charged to the sponsor</strong>: <strong>2.0% of the administered pool</strong>, plus a flat <strong>setup fee of 500 sDAI</strong> per engagement. The fee is paid in sDAI to the Foreguild Treasury, on top of the pool — never deducted from grant recipients or prize winners. The sponsor's pool itself sits in per-engagement escrow and is never Foreguild's property; agent, juror and guardian stakes are security deposits, not revenue.</p>
       <div class="stats">
-        <div class="stat"><span class="v">$125,400</span><span class="l">Year-1 gross fees on verified workload only (incl. two setup fees)</span></div>
-        <div class="stat"><span class="v">$51,180</span><span class="l">Net year-1 treasury inflow, base-case costs — ≈17 months of runway</span></div>
-        <div class="stat"><span class="v">≈$9,000</span><span class="l">Maximum seed required before the first engagement closes</span></div>
-        <div class="stat"><span class="v">$50,000</span><span class="l">Official minimum pool (below ≈$44,000 an engagement contributes negatively)</span></div>
+        <div class="stat rv"><span class="v">$125,400</span><span class="l">Year-1 gross fees on verified workload only (incl. two setup fees)</span></div>
+        <div class="stat rv"><span class="v">$51,180</span><span class="l">Net year-1 treasury inflow, base-case costs — ≈17 months of runway</span></div>
+        <div class="stat rv"><span class="v">≈$9,000</span><span class="l">Maximum seed required before the first engagement closes</span></div>
+        <div class="stat rv"><span class="v">$50,000</span><span class="l">Official minimum pool (below ≈$44,000 an engagement contributes negatively)</span></div>
       </div>
       <h3>Why 2.0%: a swept optimum, not an assertion</h3>
       <p>The launch rate was selected by simulation: eight rates (0.5%–5.0%) swept across seven demand/market regimes over a 36-month horizon. 2.0% is the optimum in the anchor and base regimes at both horizons, the maximin rate (worst year-1 outcome across all seven regimes: −$2,033), and the rate needing the least seed capital. The floor scenario — one Zcash-scale round every two years plus annual Deep Funding — still nets +$10,065 at 2.0% flat; a tiered variant was tested and rejected. After launch, the fee is moved by futarchy markets inside a band of <strong>1.5%–3.0%</strong>.</p>
@@ -215,23 +438,23 @@
       <h2><span class="no">3</span>&nbsp; The agent system</h2>
       <p>Five roles. There is no central dispatcher: assignment and assessment are produced by markets, and each role's parameters are set by futarchy governance.</p>
       <div class="cards">
-        <div class="card">
+        <div class="card rv">
           <h3><span class="tag">5.1</span> Spec Agent — intake</h3>
           <p>Converts a sponsor's brief into a resolvable market question plus an assessment rubric, staking sDAI on the spec's acceptance. A spec that cannot be resolved never becomes a market. A 7-day public rubric challenge window, a concentration flag if a rubric fits fewer than three entities, and rotation across engagements bind the role.</p>
         </div>
-        <div class="card">
+        <div class="card rv">
           <h3><span class="tag">5.2</span> Triage Agents — assignment</h3>
           <p>Every application becomes a market; triage agents trade its outcome tokens, and <strong>the assignment is the price</strong>: the highest-ranked applications advance to full assessment. Ranking is by price TWAP, never a snapshot, subject to a minimum depth of max($20,000, 60% × the largest award), with lottery-allocated slots so a pumped price cannot guarantee — or deny — a hearing.</p>
         </div>
-        <div class="card">
+        <div class="card rv">
           <h3><span class="tag">5.3</span> Assessor Agents — assessment</h3>
           <p>Human jurors judge a random subset; assessor agents model the jurors' judgement and price the remainder; random audits re-check; disputes settle the residue. The subset follows an absolute-n rule — 66 files at N=98, 142 at N=500, 179 at N=2,000. Jurors work commit-reveal and receipt-free, in panels of ≥3 with median aggregation, posting a bond of max($500, 3% × the largest award). A 1% cluster-influence cap limits model poisoning.</p>
         </div>
-        <div class="card">
+        <div class="card rv">
           <h3><span class="tag">5.4</span> Auditor Agents — paid scepticism</h3>
           <p>Auditors hunt assessment errors through random re-assessment, paid a base of 1.45× the measured audit cost (≈$58 at base-case assumptions) plus a $100 bonus when an objection prevails. Base pay is released only through a validation gate, and each auditor posts stake of 1× the base — a win-only bounty and an ungated base were both tested and rejected.</p>
         </div>
-        <div class="card">
+        <div class="card rv">
           <h3><span class="tag">5.5</span> Treasury Agent — the dumb executor</h3>
           <p>A contract-bound executor with no discretion of any kind: it spends only against futarchy-approved budget lines, inside the epoch allowances, and judges nothing.</p>
         </div>
@@ -241,11 +464,11 @@
   </section>
 
   <!-- ================= 4 GOVERNANCE ================= -->
-  <section id="governance">
+  <section id="governance" class="dark">
     <div class="wrap">
       <h2><span class="no">4</span>&nbsp; Futarchy governance: two regimes</h2>
       <p>Governance uses Seer's real futarchy shape: <strong>FutarchyProposal contracts on Gnosis Chain</strong>, sDAI collateral, conditional YES/NO token pairs over FGCF-365 (adopt versus status quo), and no invalid outcome. A proposal is adopted when the market prices FGCF-365-with-the-proposal above FGCF-365-without-it, under one of two regimes:</p>
-      <div class="twrap">
+      <div class="twrap rv">
         <table>
           <tr><th>Parameter</th><th>Base regime (ordinary proposals)</th><th>Strict regime (spending, security parameters, pause ratification)</th></tr>
           <tr><td>Measurement</td><td>TWAP over the final 5-day window (GIP-145)</td><td>TWAP over 7 days (PIP-72)</td></tr>
@@ -265,7 +488,7 @@
   <section id="spending">
     <div class="wrap">
       <h2><span class="no">5</span>&nbsp; Spending controls &amp; the human brake</h2>
-      <ul>
+      <ul class="rules">
         <li>All funds sit in Gnosis Chain treasury/escrow contracts, denominated in sDAI, publicly auditable. Engagement payments leave only from that engagement's own escrow.</li>
         <li>Agent allowances are programmed per 30-day epoch: <strong>min(15,000 sDAI, 25% × free treasury balance)</strong>, with a standing line for routine operations.</li>
         <li>Any single payment above <strong>min(10,000 sDAI, 10% × free treasury balance)</strong> requires a futarchy-approved budget line under the strict regime. No manual exceptions.</li>
@@ -274,8 +497,10 @@
         <li><strong>Winner/applicant deposit: $750</strong> = max($375, 3% × the average award), forfeited on proven fraud, combined with 95% cluster/dust rejection.</li>
         <li>Disputes run Reality.eth → Kleros Court. There is no appeal to any human body outside this path.</li>
       </ul>
-      <h3>Human intervention: bounded and priced</h3>
-      <p>Humans appear in exactly three places: as <strong>jurors</strong>, whose judgement is sampled, bonded, and median-aggregated; as <strong>sponsors</strong>, who choose the final recipients from the assessed shortlist; and as the <strong>guardian</strong> — an emergency brake that may only <strong>pause</strong> new markets and new spending, for at most <strong>72 hours</strong>. Every pause must be ratified by a futarchy market under the strict regime within 7 days or it lapses and the guardian bond — <strong>max(3,000 sDAI, 0.125% × the largest pool currently running), capped at 10,000 sDAI</strong> — is forfeited. Two unratified pauses within 90 days trigger automatic guardian key rotation. A pause does not stop running proposals' TWAP clocks, execution-delay countdowns, or escrow releases that are already final.</p>
+      <div class="brake rv">
+        <h3>Human intervention: bounded and priced</h3>
+        <p>Humans appear in exactly three places: as <strong>jurors</strong>, whose judgement is sampled, bonded, and median-aggregated; as <strong>sponsors</strong>, who choose the final recipients from the assessed shortlist; and as the <strong>guardian</strong> — an emergency brake that may only <strong>pause</strong> new markets and new spending, for at most <strong>72 hours</strong>. Every pause must be ratified by a futarchy market under the strict regime within 7 days or it lapses and the guardian bond — <strong>max(3,000 sDAI, 0.125% × the largest pool currently running), capped at 10,000 sDAI</strong> — is forfeited. Two unratified pauses within 90 days trigger automatic guardian key rotation. A pause does not stop running proposals' TWAP clocks, execution-delay countdowns, or escrow releases that are already final.</p>
+      </div>
     </div>
   </section>
 
@@ -284,12 +509,18 @@
     <div class="wrap">
       <h2><span class="no">6</span>&nbsp; Validation: tested before it was finalised</h2>
       <p>Every parameter in this plan survived a three-round re-test in which assumptions were shifted 25–50% in the attacker's favour. Several did not survive in their first form; the plan carries the corrected values.</p>
+      <div class="chips">
+        <span class="chip"><b>19</b> attack vectors</span>
+        <span class="chip"><b>3</b> re-test rounds</span>
+        <span class="chip"><b>30,805</b> trades replayed</span>
+        <span class="chip"><b>0.008%</b> median price error</span>
+      </div>
 
       <h3>Simulations</h3>
       <p>The fee sweep (8 rates × 7 regimes × 36 months), mechanism stress tests of the six non-fee mechanisms, and a 19-vector adversarial security battery — all published in runnable form in the evidence pack.</p>
 
       <h3>The 19-vector red team — and the hole it found</h3>
-      <div class="callout">
+      <div class="callout hole rv">
         <p><strong>Fee wash of FGCF-365.</strong> A sponsor cycling its own engagement funding could inflate the metric by <strong>+$117,900 per Zcash-scale cycle at a cost of only $2,958</strong> — the single most dangerous attack found, because it targets the metric every governance market settles on. The §2 recognition rules (settlement accounting at close, mandatory refund netting, zero contribution from cancellations) close it by construction: in re-testing across three assumption regimes, including multi-sponsor collusion, wash cycles yielded ΔFGCF of exactly zero. A residual genuine-fee variant is bounded by the rule that no entity's net position in an FGCF-referencing market may exceed 10% of that market's liquidity floor.</p>
       </div>
       <p class="small">Residual risks are stated plainly in the plan (§9): rubric capture remains the highest residual risk; thin markets degrade every futarchy defence, and the fail-waiting rule converts that failure into delay rather than capture.</p>
@@ -297,15 +528,15 @@
       <h3>Empirical check: replayed on two real Seer futarchy markets</h3>
       <p>The tests above are simulations. As a final check, the base and strict adoption rules were also replayed against reality: the complete trade tapes of the two completed GnosisDAO futarchy markets Seer has run — <strong>GIP-145</strong>, the vote that approved Seer's own futarchy pilot, and <strong>GIP-143</strong>, the karpatkey termination question. The tapes were reconstructed from on-chain swap logs and cross-validated against the indexer, agreeing at a 0.008% median price error. Both proposals were in fact approved.</p>
       <div class="stats">
-        <div class="stat"><span class="v">30,805</span><span class="l">Trades in the GIP-145 tape (GIP-143: 12,665 swaps in its GNO pools)</span></div>
-        <div class="stat"><span class="v">0.35 pp</span><span class="l">By how little the base regime missed GIP-143's real outcome (ratio 1.0065 vs the 1% bar)</span></div>
-        <div class="stat"><span class="v">$9,130</span><span class="l">Total traded in the pilot's final five days — the pilot itself would not have met the $100,000 floor</span></div>
-        <div class="stat"><span class="v">$63–88</span><span class="l">Cost of flipping a final-window verdict at the flow actually observed, under base rules</span></div>
+        <div class="stat rv"><span class="v">30,805</span><span class="l">Trades in the GIP-145 tape (GIP-143: 12,665 swaps in its GNO pools)</span></div>
+        <div class="stat rv"><span class="v">0.35 pp</span><span class="l">By how little the base regime missed GIP-143's real outcome (ratio 1.0065 vs the 1% bar)</span></div>
+        <div class="stat rv"><span class="v">$9,130</span><span class="l">Total traded in the pilot's final five days — the pilot itself would not have met the $100,000 floor</span></div>
+        <div class="stat rv"><span class="v">$63–88</span><span class="l">Cost of flipping a final-window verdict at the flow actually observed, under base rules</span></div>
       </div>
-      <div class="twrap">
+      <div class="twrap rv">
         <table>
           <tr><th>Market</th><th>Base regime (5-day TWAP, 1%)</th><th>Strict regime (7-day TWAP, 5%)</th><th>Actual outcome</th></tr>
-          <tr><td>GIP-145 (Seer's pilot)</td><td><strong>Adopted</strong> — ratio 1.0238, clearing the bar by 1.38 pp</td><td>Not adopted — ratio 1.0241 against the 5% bar</td><td>Approved</td></tr>
+          <tr class="win"><td>GIP-145 (Seer's pilot)</td><td><strong class="verdict">Adopted</strong> — ratio 1.0238, clearing the bar by 1.38 pp</td><td>Not adopted — ratio 1.0241 against the 5% bar</td><td>Approved</td></tr>
           <tr><td>GIP-143 (karpatkey)</td><td>Not adopted — ratio 1.0065, missing the 1% bar by 0.35 pp</td><td>Not adopted — ratio 1.0049</td><td>Approved</td></tr>
         </table>
       </div>
@@ -315,14 +546,14 @@
   </section>
 
   <!-- ================= 7 DOCUMENTS ================= -->
-  <section id="documents">
+  <section id="documents" class="docs on-light">
     <div class="wrap">
       <h2><span class="no">7</span>&nbsp; Documents &amp; evidence</h2>
       <p>The full operating plan — thesis, metric, revenue model, agent system, governance, spending controls, security testing, the 90-day launch sequence, and the validation appendix — plus everything needed to re-run its numbers:</p>
       <div class="cta">
         <a class="btn fill" href="plan.html">Full plan (HTML)</a>
-        <a class="btn ghost" href="plan.pdf">Full plan (PDF)</a>
-        <a class="btn ghost" href="https://github.com/xerses-sesrex/foreguild-evidence-pack">Evidence pack (GitHub)</a>
+        <a class="btn ghost lt" href="plan.pdf">Full plan (PDF)</a>
+        <a class="btn ghost lt" href="https://github.com/xerses-sesrex/foreguild-evidence-pack">Evidence pack (GitHub)</a>
       </div>
       <p class="small" style="margin-top:1rem">The evidence pack publishes, in runnable form, every script, raw output and test battery behind the parameters in this plan — the fee sweep, the mechanism stress tests, the 19-vector red-team report, the FGCF-365 reference implementation, and the full real-market replay (method, per-test tables, and the scripts that regenerate both tapes from chain data).</p>
     </div>
@@ -338,12 +569,46 @@
 </footer>
 
 <script>
-  // Sticky-nav shadow once the page scrolls. Nothing else.
+  // Sticky-nav shadow once the page scrolls.
   (function () {
     var h = document.getElementById('siteheader');
     function onScroll() { h.classList.toggle('scrolled', window.scrollY > 4); }
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
+  })();
+  // Reveal on scroll — progressive enhancement only. IntersectionObserver is
+  // the primary path; a scroll-position sweep runs alongside it so no block
+  // can ever stay hidden if observer delivery is delayed or unavailable.
+  (function () {
+    var els = Array.prototype.slice.call(document.querySelectorAll('.rv'));
+    function inView(el) {
+      var r = el.getBoundingClientRect();
+      return r.top < window.innerHeight * 0.94 && r.bottom > 0;
+    }
+    function sweep() {
+      els = els.filter(function (el) {
+        if (inView(el)) { el.classList.add('in'); return false; }
+        return true;
+      });
+    }
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+        });
+      }, { threshold: 0.08 });
+      els.forEach(function (el) { io.observe(el); });
+    }
+    var last = 0;
+    window.addEventListener('scroll', function () {
+      var now = Date.now();
+      if (now - last < 80) return;
+      last = now;
+      sweep();
+    }, { passive: true });
+    window.addEventListener('resize', sweep);
+    window.addEventListener('load', function () { setTimeout(sweep, 250); });
+    sweep();
   })();
 </script>
 </body>
