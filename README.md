@@ -53,7 +53,7 @@ Run commands are from inside `simulations/`.
 | Seed by rate: $9,000 (2.0%) vs $19,543 (2.5%), $30,859 (3.0%), $58,906 (5.0%) | `python3 fee_sim_wide.py` |
 | Break-even pools $88,235 (1.0%), $176,471 (0.5%); band-floor worst cases −$27,414 (1.0%) vs −$6,987 (1.5%) | `python3 fee_sim_wide.py` |
 | BTC-crash regime: months 13–36 net $65,137 at 2.0%, $12,469 at 5.0%; fear at 0.5%: −$32,188 | `python3 fee_sim_wide.py` |
-| Zcash Q4 pool $5,870,000; Deep Funding $350,000 / 98 repos; Seer fee revenue ≈$0.75/day; 246 entries / 127 wallets | Public record (Seer/Gnosis sources gathered in the plan's research digest) — not simulation outputs |
+| Zcash Q4 pool $5,870,000; Deep Funding $350,000 / 98 repos; Seer fee revenue ≈$0.75/day | Public record (Seer/Gnosis sources gathered in the plan's research digest) — not simulation outputs |
 
 ### §5 — Agent system
 
